@@ -132,6 +132,17 @@
     button.secondary { background: #334155; }
     button.danger { background: var(--danger); padding: 6px 10px; font-size: 12px; }
     button.move { background: #0284c7; padding: 6px 10px; font-size: 12px; }
+    a.call {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      font-weight: 600;
+      background: #0d9488;
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
 
     .grid {
       display: grid;
@@ -170,7 +181,7 @@
     }
     .item-title { font-weight: 600; font-size: 14px; }
     .item-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
-    .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -202,7 +213,7 @@
 
     <form class="form-card" id="customerForm">
       <input id="nameInput" type="text" placeholder="কাস্টমারের নাম" required />
-      <input id="phoneInput" type="text" placeholder="মোবাইল নম্বর" required />
+      <input id="phoneInput" type="tel" placeholder="মোবাইল নম্বর" required />
       <select id="sizeInput">
         <option value="100 ml">100 ml</option>
         <option value="250 ml">250 ml</option>
@@ -210,8 +221,8 @@
         <option value="1000 ml" selected>1000 ml (৳990)</option>
       </select>
       <select id="statusInput">
-        <option value="Not Bought">Not Bought</option>
-        <option value="Bought">Bought</option>
+        <option value="Not Bought">ক্রয় করেনি</option>
+        <option value="Bought">ক্রয় করেছে</option>
       </select>
       <input id="noteInput" type="text" placeholder="নোট (ঐচ্ছিক)" />
       <button type="submit" id="saveBtn">সেভ করো</button>
@@ -219,11 +230,11 @@
 
     <div class="grid">
       <div class="col">
-        <h2>Bought <span class="badge" id="boughtCount">0</span></h2>
+        <h2>ক্রয় করেছে <span class="badge" id="boughtCount">0</span></h2>
         <div id="boughtList"></div>
       </div>
       <div class="col">
-        <h2>Not Bought <span class="badge" id="notBoughtCount">0</span></h2>
+        <h2>ক্রয় করেনি <span class="badge" id="notBoughtCount">0</span></h2>
         <div id="notBoughtList"></div>
       </div>
     </div>
@@ -268,6 +279,15 @@
         .replace(/"/g, "&quot;");
     }
 
+    function normalizePhoneForDial(phone) {
+      const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      const converted = String(phone || "").replace(/[০-৯]/g, function(d) { return bnMap[d]; });
+      let cleaned = converted.replace(/[^0-9+]/g, "");
+      if (cleaned.startsWith("00")) cleaned = "+" + cleaned.slice(2);
+      if (cleaned.startsWith("880") && !cleaned.startsWith("+")) cleaned = "+" + cleaned;
+      return cleaned;
+    }
+
     function render() {
       const bought = Array.isArray(state.Bought) ? state.Bought : [];
       const notBought = Array.isArray(state["Not Bought"]) ? state["Not Bought"] : [];
@@ -280,6 +300,12 @@
         if (!items.length) return '<div class="item-sub">কোনো এন্ট্রি নেই</div>';
         return items.map(function(c, idx) {
           const nextBucket = bucket === "Bought" ? "Not Bought" : "Bought";
+          const nextLabel = bucket === "Bought" ? "ক্রয় করেনি" : "ক্রয় করেছে";
+          const dialPhone = normalizePhoneForDial(c.phone);
+          const callBtn = dialPhone
+            ? '<a class="call" href="tel:' + dialPhone + '">কল</a>'
+            : "";
+
           return (
             '<div class="item">' +
               "<div>" +
@@ -287,7 +313,8 @@
                 '<div class="item-sub">' + escapeHtml(c.phone || "") + (c.note ? " • " + escapeHtml(c.note) : "") + "</div>" +
               "</div>" +
               '<div class="actions">' +
-                '<button class="move" type="button" onclick="moveItem(\'' + bucket + "', " + idx + ')">' + nextBucket + "</button>" +
+                callBtn +
+                '<button class="move" type="button" onclick="moveItem(\'' + bucket + "', " + idx + ')">' + nextLabel + "</button>" +
                 '<button class="danger" type="button" onclick="deleteItem(\'' + bucket + "', " + idx + ')">মুছুন</button>' +
               "</div>" +
             "</div>"
@@ -337,10 +364,11 @@
 
     window.moveItem = async function(bucket, idx) {
       const target = bucket === "Bought" ? "Not Bought" : "Bought";
+      const targetLabel = target === "Bought" ? "ক্রয় করেছে" : "ক্রয় করেনি";
       const removed = state[bucket].splice(idx, 1);
       if (removed[0]) {
         state[target].unshift(removed[0]);
-        await saveData(target + "-এ পাঠানো হচ্ছে");
+        await saveData(targetLabel + "-এ পাঠানো হচ্ছে");
       }
     };
 
@@ -359,9 +387,10 @@
         createdAt: new Date().toISOString()
       };
       const status = document.getElementById("statusInput").value;
+      const statusLabel = status === "Bought" ? "ক্রয় করেছে" : "ক্রয় করেনি";
       state[status].unshift(entry);
       e.target.reset();
-      await saveData(status + " লিস্টে সেভ হচ্ছে");
+      await saveData(statusLabel + " লিস্টে সেভ হচ্ছে");
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadData);
