@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OISHEE NATURALS — Customer Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f7f5; margin: 0; padding: 16px; color: #1f2937; }
+    .wrap { max-width: 960px; margin: auto; }
+    h1 { margin: 0 0 12px; font-size: 20px; color: #14532d; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    input, select, button { padding: 9px 10px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #15803d; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #334155; }
+    button.refresh { background: #0f766e; font-size: 12px; padding: 6px 10px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .tab.active { background: #14532d; }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .btn-call, .btn-wa { text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #fff; }
+    .btn-call { background: #0f766e; }
+    .btn-wa { background: #16a34a; }
+    .btn-move { background: #2563eb; padding: 6px 10px; font-size: 12px; }
+    #status { font-size: 12px; color: #475569; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>
+    <span>🌴 OISHEE NATURALS — Tracker</span>
+    <button class="refresh" onclick="loadFromSheet()">🔄 রিফ্রেশ</button>
+  </h1>
+  <div id="status">ডাটা লোড হচ্ছে...</div>
+
+  <div class="card">
+    <div class="grid">
+      <select id="listType">
+        <option value="Bought">Bought (নিয়েছে)</option>
+        <option value="Not Bought">Not Bought (নেয়নি)</option>
+      </select>
+      <input id="name" placeholder="নাম" />
+      <input id="phone" placeholder="মোবাইল (01XXXXXXXXX)" />
+      <input id="size" placeholder="সাইজ (যেমন 1L x 1)" />
+      <input id="note" placeholder="নোট / ঠিকানা" />
+      <button onclick="addRecord()">সেভ করো</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabBought" class="tab active" onclick="switchTab('Bought')">Bought</button>
+    <button id="tabNotBought" class="tab secondary" onclick="switchTab('Not Bought')">Not Bought</button>
+    <input id="search" placeholder="নাম বা নম্বরে খোঁজ..." oninput="render()" style="margin-left:auto; min-width:180px;" />
+  </div>
+
+  <div class="card" id="listBox"></div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycby-ICfryHfLP0poYuXoDRPCdeImua4sxHmi78i0wh30RRdGiXysclrblE3p8ON-USMPXQ/exec";
+  const STORAGE_KEY = "oishee_customers_v1";
+  let currentTab = "Bought";
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"Bought":[],"Not Bought":[]}');
+
+  function cleanPhone(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (d.startsWith("880")) return "+" + d;
+    if (d.startsWith("01") && d.length === 11) return "+88" + d;
+    return d ? "+" + d : "";
+  }
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function setStatus(msg) {
+    document.getElementById("status").textContent = msg;
+  }
+
+  async function loadFromSheet() {
+    setStatus("Google Sheet থেকে ডাটা লোড হচ্ছে...");
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (json && (Array.isArray(json["Bought"]) || Array.isArray(json["Not Bought"]))) {
+        data = {
+          "Bought": json["Bought"] || [],
+          "Not Bought": json["Not Bought"] || []
+        };
+        saveLocal();
+        render();
+        setStatus("✅ Google Sheet সিঙ্ক হয়েছে");
+      }
+    } catch (e) {
+      render();
+      setStatus("⚠️ অফলাইন বা লোড এরর — লোকাল ডাটা দেখানো হচ্ছে");
+    }
+  }
+
+  async function syncSheet(action, payload) {
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...payload })
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function addRecord() {
+    const type = document.getElementById("listType").value;
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const size = document.getElementById("size").value.trim();
+    const note = document.getElementById("note").value.trim();
+    if (!phone) return alert("মোবাইল নম্বর দে মামা");
+
+    const item = { date: new Date().toLocaleDateString("en-GB"), name, phone, size, note };
+    data[type].unshift(item);
+    saveLocal();
+    switchTab(type);
+    setStatus("সেভ হচ্ছে...");
+    await syncSheet("add", { sheet: type, item });
+    setStatus("✅ Google Sheet-এ পাঠানো হয়েছে");
+
+    document.getElementById("name").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("size").value = "";
+    document.getElementById("note").value = "";
+  }
+
+  async function moveToBought(index) {
+    const item = data["Not Bought"].splice(index, 1)[0];
+    if (!item) return;
+    data["Bought"].unshift(item);
+    saveLocal();
+    render();
+    setStatus("Bought-এ পাঠানো হচ্ছে...");
+    await syncSheet("move", { from: "Not Bought", to: "Bought", item });
+    setStatus("✅ Bought-এ মুভ হয়েছে");
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("tabBought").className = "tab " + (tab === "Bought" ? "active" : "secondary");
+    document.getElementById("tabNotBought").className = "tab " + (tab === "Not Bought" ? "active" : "secondary");
+    render();
+  }
+
+  function render() {
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    const rows = (data[currentTab] || []).filter(r =>
+      (r.name || "").toLowerCase().includes(q) || (r.phone || "").toLowerCase().includes(q)
+    );
+    const box = document.getElementById("listBox");
+    if (!rows.length) {
+      box.innerHTML = "<p>কোনো ডাটা নেই।</p>";
+      return;
+    }
+    box.innerHTML = rows.map((r, i) => {
+      const tel = cleanPhone(r.phone);
+      const waDigits = tel.replace(/\D/g, "");
+      return `
+        <div class="row">
+          <div>
+            <strong>${r.name || "নাম নেই"}</strong> — <span>${r.phone}</span><br/>
+            <small>${r.date} | ${r.size || ""} | ${r.note || ""}</small>
+          </div>
+          <div class="actions">
+            ${tel ? <a class="btn-call" href="tel:${tel}">📞 কল</a> : ""}
+            ${waDigits ? <a class="btn-wa" target="_blank" href="https://wa.me/${waDigits}">💬 WA</a> : ""}
+            ${currentTab === "Not Bought" ? <button class="btn-move" onclick="moveToBought(${i})">Bought-এ পাঠাও</button> : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  render();
+  loadFromSheet();
+</script>
+</body>
+</html>
