@@ -3,182 +3,338 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OISHEE NATURALS — Customer Tracker</title>
+  <title>OISHEE NATURALS — Tracker</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #f4f7f5; margin: 0; padding: 16px; color: #1f2937; }
-    .wrap { max-width: 960px; margin: auto; }
-    h1 { margin: 0 0 12px; font-size: 20px; color: #14532d; display: flex; justify-content: space-between; align-items: center; }
-    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f6f4; margin: 0; padding: 14px; color: #1f2937; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 20px; color: #14532d; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-    input, select, button { padding: 9px 10px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { background: #15803d; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #15803d; color: #fff; border: none; cursor: pointer; font-weight: 700; transition: transform .08s ease, background .15s ease; }
+    button:hover { background: #166534; }
+    button:active { transform: scale(0.95); }
     button.secondary { background: #334155; }
-    button.refresh { background: #0f766e; font-size: 12px; padding: 6px 10px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button.refresh { width: auto; background: #0f766e; padding: 8px 12px; font-size: 13px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .tab { width: auto; padding: 8px 14px; }
     .tab.active { background: #14532d; }
-    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #e2e8f0; }
-    .actions { display: flex; gap: 6px; align-items: center; }
-    .btn-call, .btn-wa { text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #fff; }
+    .search-box { flex: 1; min-width: 180px; }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #e2e8f0; }
+    .row:last-child { border-bottom: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-call, .btn-wa { text-decoration: none; padding: 7px 11px; border-radius: 7px; font-size: 13px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
     .btn-call { background: #0f766e; }
     .btn-wa { background: #16a34a; }
-    .btn-move { background: #2563eb; padding: 6px 10px; font-size: 12px; }
-    #status { font-size: 12px; color: #475569; margin-bottom: 8px; }
+    .btn-move { width: auto; background: #2563eb; padding: 7px 11px; font-size: 12px; }
+    .empty { margin: 0; color: #64748b; font-size: 14px; }
+
+    /* ডাউনলোডের মতো প্রগ্রেস বার অ্যানিমেশন */
+    .prog-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 2px solid #cbd5e1;
+      transition: border-color .25s ease, background .25s ease;
+    }
+    .prog-box.loading { border-color: #2563eb; background: #eff6ff; }
+    .prog-box.success { border-color: #16a34a; background: #f0fdf4; }
+    .prog-box.error { border-color: #dc2626; background: #fef2f2; }
+    .prog-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .prog-left { display: flex; align-items: center; gap: 8px; }
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2.5px solid #93c5fd; border-top-color: #1d4ed8;
+      animation: spin .7s linear infinite; display: none;
+    }
+    .prog-box.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .prog-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill {
+      height: 100%; width: 0%; background: #2563eb; border-radius: 999px;
+      transition: width .16s ease, background .25s ease;
+    }
+    .prog-box.success .prog-fill { background: #16a34a; }
+    .prog-box.error .prog-fill { background: #dc2626; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>
-    <span>🌴 OISHEE NATURALS — Tracker</span>
-    <button class="refresh" onclick="loadFromSheet()">🔄 রিফ্রেশ</button>
-  </h1>
-  <div id="status">ডাটা লোড হচ্ছে...</div>
-
-  <div class="card">
-    <div class="grid">
-      <select id="listType">
-        <option value="Bought">Bought (নিয়েছে)</option>
-        <option value="Not Bought">Not Bought (নেয়নি)</option>
-      </select>
-      <input id="name" placeholder="নাম" />
-      <input id="phone" placeholder="মোবাইল (01XXXXXXXXX)" />
-      <input id="size" placeholder="সাইজ (যেমন 1L x 1)" />
-      <input id="note" placeholder="নোট / ঠিকানা" />
-      <button onclick="addRecord()">সেভ করো</button>
+  <div class="wrap">
+    <div class="top">
+      <h1>🌴 OISHEE NATURALS — Tracker</h1>
+      <button type="button" class="refresh" id="refreshBtn">🔄 রিফ্রেশ</button>
     </div>
+
+    <div class="prog-box" id="progBox">
+      <div class="prog-top">
+        <span class="prog-left"><span class="spinner"></span><span id="progText">প্রস্তুত</span></span>
+        <span id="progStep">0/10</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="progFill"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <select id="listType">
+          <option value="Bought">Bought (নিয়েছে)</option>
+          <option value="Not Bought">Not Bought (নেয়নি)</option>
+        </select>
+        <input id="name" placeholder="নাম" autocomplete="off" />
+        <input id="phone" placeholder="মোবাইল (01XXXXXXXXX)" autocomplete="off" />
+        <input id="size" placeholder="সাইজ (যেমন 1L x 1)" autocomplete="off" />
+        <input id="note" placeholder="নোট / ঠিকানা" autocomplete="off" />
+        <button type="button" id="saveBtn">সেভ করো</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabBought" class="tab active">Bought</button>
+      <button type="button" id="tabNotBought" class="tab secondary">Not Bought</button>
+      <div class="search-box">
+        <input id="search" placeholder="নাম বা নম্বরে খোঁজ..." />
+      </div>
+    </div>
+
+    <div class="card" id="listBox"></div>
   </div>
 
-  <div class="tabs">
-    <button id="tabBought" class="tab active" onclick="switchTab('Bought')">Bought</button>
-    <button id="tabNotBought" class="tab secondary" onclick="switchTab('Not Bought')">Not Bought</button>
-    <input id="search" placeholder="নাম বা নম্বরে খোঁজ..." oninput="render()" style="margin-left:auto; min-width:180px;" />
-  </div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby-ICfryHfLP0poYuXoDRPCdeImua4sxHmi78i0wh30RRdGiXysclrblE3p8ON-USMPXQ/exec";
+    const STORAGE_KEY = "oishee_customers_v4";
 
-  <div class="card" id="listBox"></div>
-</div>
+    let currentTab = "Bought";
+    let data = loadLocal();
+    let stepTimer = null;
 
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycby-ICfryHfLP0poYuXoDRPCdeImua4sxHmi78i0wh30RRdGiXysclrblE3p8ON-USMPXQ/exec";
-  const STORAGE_KEY = "oishee_customers_v1";
-  let currentTab = "Bought";
-  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"Bought":[],"Not Bought":[]}');
-
-  function cleanPhone(raw) {
-    let d = String(raw || "").replace(/\D/g, "");
-    if (d.startsWith("880")) return "+" + d;
-    if (d.startsWith("01") && d.length === 11) return "+88" + d;
-    return d ? "+" + d : "";
-  }
-
-  function saveLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
-
-  function setStatus(msg) {
-    document.getElementById("status").textContent = msg;
-  }
-
-  async function loadFromSheet() {
-    setStatus("Google Sheet থেকে ডাটা লোড হচ্ছে...");
-    try {
-      const res = await fetch(API_URL);
-      const json = await res.json();
-      if (json && (Array.isArray(json["Bought"]) || Array.isArray(json["Not Bought"]))) {
-        data = {
-          "Bought": json["Bought"] || [],
-          "Not Bought": json["Not Bought"] || []
+    function loadLocal() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          "Bought": Array.isArray(parsed["Bought"]) ? parsed["Bought"] : [],
+          "Not Bought": Array.isArray(parsed["Not Bought"]) ? parsed["Not Bought"] : []
         };
-        saveLocal();
-        render();
-        setStatus("✅ Google Sheet সিঙ্ক হয়েছে");
+      } catch (_) {
+        return { "Bought": [], "Not Bought": [] };
       }
-    } catch (e) {
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function setProgress(state, step, text) {
+      const box = document.getElementById("progBox");
+      const fill = document.getElementById("progFill");
+      const stepEl = document.getElementById("progStep");
+      const textEl = document.getElementById("progText");
+
+      box.classList.remove("loading", "success", "error");
+      if (state) box.classList.add(state);
+
+      const safeStep = Math.max(0, Math.min(10, step));
+      fill.style.width = (safeStep * 10) + "%";
+      stepEl.textContent = safeStep + "/10";
+      textEl.textContent = text;
+    }
+
+    function startStepAnimation(label) {
+      clearInterval(stepTimer);
+      let s = 1;
+      setProgress("loading", s, ${label} (${s}/10));
+      stepTimer = setInterval(() => {
+        if (s < 9) {
+          s += 1;
+          setProgress("loading", s, ${label} (${s}/10));
+        }
+      }, 160);
+    }
+
+    function stopStepAnimation(ok, okText, errText) {
+      clearInterval(stepTimer);
+      if (ok) {
+        setProgress("success", 10, okText);
+      } else {
+        setProgress("error", 10, errText);
+      }
+    }
+
+    function cleanPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("880")) return "+" + digits;
+      if (digits.startsWith("01") && digits.length === 11) return "+88" + digits;
+      return "+" + digits;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function postToSheet(payload) {
+      if (!API_URL) return false;
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function verifyInSheet(type, item) {
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
+        const json = await res.json();
+        const list = (json && Array.isArray(json[type])) ? json[type] : [];
+        return list.some(r =>
+          String(r.phone || "").trim() === String(item.phone || "").trim() &&
+          String(r.name || "").trim() === String(item.name || "").trim()
+        );
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function loadFromSheet() {
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      startStepAnimation("Sheet থেকে লোড হচ্ছে");
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
+        const json = await res.json();
+        if (json && (Array.isArray(json["Bought"]) || Array.isArray(json["Not Bought"]))) {
+          data = {
+            "Bought": json["Bought"] || [],
+            "Not Bought": json["Not Bought"] || []
+          };
+          saveLocal();
+          render();
+          stopStepAnimation(true, "✅ Sheet সিঙ্ক হয়েছে", "");
+        } else {
+          render();
+          stopStepAnimation(false, "", "❌ Sheet রেসপন্স মেলেনি");
+        }
+      } catch (_) {
+        render();
+        stopStepAnimation(false, "", "❌ Sheet লোড হয়নি");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleSave() {
+      const btn = document.getElementById("saveBtn");
+      const type = document.getElementById("listType").value;
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const size = document.getElementById("size").value.trim();
+      const note = document.getElementById("note").value.trim();
+
+      if (!name && !phone && !size && !note) {
+        setProgress("error", 10, "❌ কিছু একটা লিখে তারপর সেভ করো");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.style.background = "#2563eb";
+      startStepAnimation("Sheet-এ সেভ হচ্ছে");
+
+      const item = { date: new Date().toLocaleDateString("en-GB"), name, phone, size, note };
+      data[type].unshift(item);
+      saveLocal();
+      switchTab(type);
+
+      const posted = await postToSheet({ action: "add", sheet: type, item });
+      await new Promise(r => setTimeout(r, 900));
+      const verified = posted ? await verifyInSheet(type, item) : false;
+
+      if (verified) {
+        btn.style.background = "#16a34a";
+        stopStepAnimation(true, "✅ Google Sheet-এ সেভ হয়েছে", "");
+        document.getElementById("name").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("size").value = "";
+        document.getElementById("note").value = "";
+      } else {
+        btn.style.background = "#dc2626";
+        stopStepAnimation(false, "", "❌ Sheet-এ সেভ হয়নি (লোকাল লিস্টে আছে)");
+      }
+      btn.disabled = false;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabBought").className = "tab " + (tab === "Bought" ? "active" : "secondary");
+      document.getElementById("tabNotBought").className = "tab " + (tab === "Not Bought" ? "active" : "secondary");
       render();
-      setStatus("⚠️ অফলাইন বা লোড এরর — লোকাল ডাটা দেখানো হচ্ছে");
     }
-  }
 
-  async function syncSheet(action, payload) {
-    try {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...payload })
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const rows = (data[currentTab] || []).filter(r =>
+        String(r.name || "").toLowerCase().includes(q) || String(r.phone || "").toLowerCase().includes(q)
+      );
+      const box = document.getElementById("listBox");
+
+      if (!rows.length) {
+        box.innerHTML = '<p class="empty">এই লিস্টে এখনো কোনো ডাটা নেই।</p>';
+        return;
+      }
+
+      box.innerHTML = rows.map((r, i) => {
+        const tel = cleanPhone(r.phone);
+        const wa = tel.replace(/\D/g, "");
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(r.name || "নাম নেই")}</strong> — <span>${escapeHtml(r.phone || "")}</span><br/>
+              <small>${escapeHtml(r.date || "")} | ${escapeHtml(r.size || "")} | ${escapeHtml(r.note || "")}</small>
+            </div>
+            <div class="actions">
+              ${tel ? <a class="btn-call" href="tel:${tel}">📞 কল</a> : ""}
+              ${wa ? <a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 WA</a> : ""}
+              ${currentTab === "Not Bought" ? <button type="button" class="btn-move" data-move="${i}">Bought-এ পাঠাও</button> : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-move]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.getAttribute("data-move"));
+          const item = data["Not Bought"].splice(idx, 1)[0];
+          if (!item) return;
+          data["Bought"].unshift(item);
+          saveLocal();
+          render();
+          startStepAnimation("Bought-এ মুভ হচ্ছে");
+          const ok = await postToSheet({ action: "move", from: "Not Bought", to: "Bought", item });
+          stopStepAnimation(ok, "✅ Bought-এ মুভ হয়েছে", "❌ মুভ হয়নি");
+        });
       });
-    } catch (e) { console.error(e); }
-  }
-
-  async function addRecord() {
-    const type = document.getElementById("listType").value;
-    const name = document.getElementById("name").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const size = document.getElementById("size").value.trim();
-    const note = document.getElementById("note").value.trim();
-    if (!phone) return alert("মোবাইল নম্বর দে মামা");
-
-    const item = { date: new Date().toLocaleDateString("en-GB"), name, phone, size, note };
-    data[type].unshift(item);
-    saveLocal();
-    switchTab(type);
-    setStatus("সেভ হচ্ছে...");
-    await syncSheet("add", { sheet: type, item });
-    setStatus("✅ Google Sheet-এ পাঠানো হয়েছে");
-
-    document.getElementById("name").value = "";
-    document.getElementById("phone").value = "";
-    document.getElementById("size").value = "";
-    document.getElementById("note").value = "";
-  }
-
-  async function moveToBought(index) {
-    const item = data["Not Bought"].splice(index, 1)[0];
-    if (!item) return;
-    data["Bought"].unshift(item);
-    saveLocal();
-    render();
-    setStatus("Bought-এ পাঠানো হচ্ছে...");
-    await syncSheet("move", { from: "Not Bought", to: "Bought", item });
-    setStatus("✅ Bought-এ মুভ হয়েছে");
-  }
-
-  function switchTab(tab) {
-    currentTab = tab;
-    document.getElementById("tabBought").className = "tab " + (tab === "Bought" ? "active" : "secondary");
-    document.getElementById("tabNotBought").className = "tab " + (tab === "Not Bought" ? "active" : "secondary");
-    render();
-  }
-
-  function render() {
-    const q = document.getElementById("search").value.trim().toLowerCase();
-    const rows = (data[currentTab] || []).filter(r =>
-      (r.name || "").toLowerCase().includes(q) || (r.phone || "").toLowerCase().includes(q)
-    );
-    const box = document.getElementById("listBox");
-    if (!rows.length) {
-      box.innerHTML = "<p>কোনো ডাটা নেই।</p>";
-      return;
     }
-    box.innerHTML = rows.map((r, i) => {
-      const tel = cleanPhone(r.phone);
-      const waDigits = tel.replace(/\D/g, "");
-      return `
-        <div class="row">
-          <div>
-            <strong>${r.name || "নাম নেই"}</strong> — <span>${r.phone}</span><br/>
-            <small>${r.date} | ${r.size || ""} | ${r.note || ""}</small>
-          </div>
-          <div class="actions">
-            ${tel ? <a class="btn-call" href="tel:${tel}">📞 কল</a> : ""}
-            ${waDigits ? <a class="btn-wa" target="_blank" href="https://wa.me/${waDigits}">💬 WA</a> : ""}
-            ${currentTab === "Not Bought" ? <button class="btn-move" onclick="moveToBought(${i})">Bought-এ পাঠাও</button> : ""}
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
 
-  render();
-  loadFromSheet();
-</script>
+    document.getElementById("saveBtn").addEventListener("click", handleSave);
+    document.getElementById("refreshBtn").addEventListener("click", loadFromSheet);
+    document.getElementById("tabBought").addEventListener("click", () => switchTab("Bought"));
+    document.getElementById("tabNotBought").addEventListener("click", () => switchTab("Not Bought"));
+    document.getElementById("search").addEventListener("input", render);
+
+    render();
+    loadFromSheet();
+  </script>
 </body>
 </html>
