@@ -184,15 +184,15 @@
     }
     .stat-box.profit::after { background: var(--emerald-bright); }
     .stat-box.loss-box::after { background: var(--danger); }
-    .stat-box.net-wide { grid-column: 1 / -1; }
+    .stat-box.volume::after { background: var(--gold); }
     @media (min-width: 720px) {
-      .quad-cards { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
-      .stat-box.net-wide { grid-column: auto; }
+      .quad-cards { grid-template-columns: repeat(4, minmax(140px, 1fr)); }
     }
     .stat-box span { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
-    .stat-box strong { font-size: 23px; font-weight: 800; margin-top: 6px; display: block; letter-spacing: -0.02em; }
+    .stat-box strong { font-size: 22px; font-weight: 800; margin-top: 6px; display: block; letter-spacing: -0.02em; }
     .stat-box.profit strong { color: var(--emerald-bright); }
     .stat-box.loss-box strong { color: #fda4af; }
+    .stat-box.volume strong { color: #fde047; }
 
     .quick-add {
       display: grid;
@@ -290,7 +290,7 @@
       margin-bottom: 16px;
       backdrop-filter: blur(14px);
     }
-    input, select, button {
+    input, select, textarea, button {
       border-radius: 12px;
       border: 1px solid var(--border);
       padding: 11px 13px;
@@ -299,11 +299,11 @@
       outline: none;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease, opacity 0.2s ease;
     }
-    input, select {
+    input, select, textarea {
       background: var(--surface-inset);
       color: var(--text);
     }
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--emerald-bright);
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
     }
@@ -372,6 +372,11 @@
       font-size: 11px;
       font-weight: 700;
     }
+    .folder-tag.gold {
+      background: rgba(234, 179, 8, 0.14);
+      color: #fde047;
+      border-color: rgba(253, 224, 71, 0.28);
+    }
     .folder-meta { display: inline-flex; align-items: center; gap: 8px; }
     .badge {
       background: rgba(255, 255, 255, 0.07);
@@ -389,6 +394,65 @@
       border-top: 1px solid var(--border);
     }
     .folder.open .folder-body { display: block; }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .report-mini {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .report-mini span { display: block; font-size: 12px; color: var(--muted); }
+    .report-mini strong { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .report-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .report-writer {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+    .report-writer textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+    }
+    .report-writer-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .report-note-card {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .report-note-text { font-size: 13px; white-space: pre-line; line-height: 1.5; }
+    .report-note-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .item {
       background: var(--surface-inset);
@@ -541,9 +605,13 @@
             <span>লস / খরচ (মোট জমা)</span>
             <strong id="lossDisplay">৳0</strong>
           </div>
-          <div class="stat-box net-wide" id="netBox">
+          <div class="stat-box" id="netBox">
             <span>মোট লাভ</span>
             <strong id="netDisplay">৳0</strong>
+          </div>
+          <div class="stat-box volume">
+            <span>মোট বিক্রি (লিটার)</span>
+            <strong id="litersDisplay">0.00 L</strong>
           </div>
         </div>
 
@@ -627,6 +695,54 @@
           <div class="folder-body">
             <div id="notBoughtList"></div>
             <div id="notBoughtPager"></div>
+          </div>
+        </section>
+
+        <section class="folder" id="todayReportFolder" aria-label="আজকের রিপোর্ট ফোল্ডার">
+          <button class="folder-toggle" type="button" onclick="toggleReportFolder()">
+            <h2 class="folder-title">
+              <span class="folder-tag gold">২৪ ঘণ্টা</span>
+              আজকের রিপোর্ট
+            </h2>
+            <span class="folder-meta">
+              <span class="badge" id="reportFolderBadge">0.00 L</span>
+              <span class="chevron" id="reportChevron">▼</span>
+            </span>
+          </button>
+          <div class="folder-body">
+            <div class="report-toolbar">
+              <span id="reportBreakdownText">ক্রয় করেছে ফোল্ডার থেকে অটো লোড হচ্ছে</span>
+              <button class="secondary" id="copyReportBtn" type="button" style="padding:6px 11px;font-size:12px;">মূল রিপোর্ট কপি</button>
+            </div>
+            <div class="report-grid">
+              <div class="report-mini">
+                <span>২৪ ঘণ্টার বিক্রি (লিটার)</span>
+                <strong id="reportLitersDisplay">0.00 L</strong>
+              </div>
+              <div class="report-mini">
+                <span>২৪ ঘণ্টার কাস্টমার</span>
+                <strong id="reportOrdersDisplay">0 জন</strong>
+              </div>
+              <div class="report-mini">
+                <span>২৪ ঘণ্টার বিক্রয়মূল্য</span>
+                <strong id="reportSalesDisplay">৳0</strong>
+              </div>
+              <div class="report-mini">
+                <span>সাইকেল নেট লাভ</span>
+                <strong id="reportNetDisplay">৳0</strong>
+              </div>
+            </div>
+
+            <form class="report-writer" id="dailyReportForm">
+              <textarea id="dailyReportInput" placeholder="২৪ ঘণ্টার রিপোর্ট লিখুন (ডেইলি রিপোর্টে জমা হবে এবং মূল রিপোর্টেও যুক্ত হবে)..."></textarea>
+              <div class="report-writer-foot">
+                <span class="item-sub">অটো-ড্রাফট সংরক্ষিত থাকে • ২৪ ঘণ্টা সক্রিয়</span>
+                <button type="submit" id="saveDailyReportBtn" style="padding:8px 14px;font-size:13px;">রিপোর্ট সেভ করো</button>
+              </div>
+            </form>
+
+            <div id="dailyReportNotesList"></div>
+            <div id="reportEntriesList"></div>
           </div>
         </section>
       </div>
@@ -724,6 +840,7 @@
 
     const API_URL = "https://shiny-band-0fd1.info-oisheenaturals.workers.dev";
     const BACKUP_KEY = "oishee_naturals_kv_backup_v2";
+    const REPORT_DRAFT_KEY = "oishee_daily_report_draft_v1";
     const ALERT_SNOOZE_KEY = "oishee_alert_snooze_until";
     const ALERT_MUTE_KEY = "oishee_alert_mute_date";
     const PAGE_SIZE = 20;
@@ -731,6 +848,7 @@
     let state = {
       Bought: [],
       "Not Bought": [],
+      dailyReports: [],
       finance: {
         cycleKey: getCurrentCycleKey(),
         profit: 0,
@@ -742,9 +860,11 @@
 
     const folderOpen = { Bought: false, "Not Bought": false };
     const folderPage = { Bought: 1, "Not Bought": 1 };
+    let reportFolderOpen = false;
     let editingTarget = null;
     let isBusy = false;
     let dataLoadedOnce = false;
+    let latestReportText = "";
 
     const lockScreen = document.getElementById("lockScreen");
     const appShell = document.getElementById("appShell");
@@ -816,11 +936,17 @@
       return months[mIdx] + " (" + cycleKey + ")";
     }
 
+    function parseMl(sizeText) {
+      const match = String(sizeText || "").match(/(\d+(?:\.\d+)?)/);
+      return match ? Number(match[1]) : 0;
+    }
+
     function cloneState(obj) {
       const fin = (obj && obj.finance) || {};
       return {
         Bought: Array.isArray(obj && obj.Bought) ? obj.Bought.map(function(x) { return Object.assign({}, x); }) : [],
         "Not Bought": Array.isArray(obj && obj["Not Bought"]) ? obj["Not Bought"].map(function(x) { return Object.assign({}, x); }) : [],
+        dailyReports: Array.isArray(obj && obj.dailyReports) ? obj.dailyReports.map(function(r) { return Object.assign({}, r); }) : [],
         finance: {
           cycleKey: fin.cycleKey || getCurrentCycleKey(),
           profit: Number(fin.profit || 0),
@@ -870,6 +996,7 @@
           btn.id === "muteTodayBtn" ||
           btn.id === "goEntryBtn" ||
           btn.id === "lockBtn" ||
+          btn.id === "copyReportBtn" ||
           btn.classList.contains("folder-toggle") ||
           btn.classList.contains("pager-btn")
         ) return;
@@ -923,14 +1050,21 @@
       return Number.isFinite(n) ? n : 0;
     }
 
-    function isTodayEntry(c) {
-      const stamp = c.updatedAt || c.createdAt || "";
+    function isWithin24Hours(item) {
+      const stamp = (item && (item.createdAt || item.updatedAt)) || "";
+      const ts = Date.parse(stamp);
+      if (Number.isFinite(ts)) {
+        return Date.now() - ts <= 24 * 60 * 60 * 1000;
+      }
       return stamp.slice(0, 10) === getTodayKey();
     }
 
     function hasAnyTodayEntry() {
-      const all = [].concat(state.Bought || [], state["Not Bought"] || []);
-      return all.some(isTodayEntry);
+      const all = [].concat(state.Bought || [], state["Not Bought"] || [], state.dailyReports || []);
+      return all.some(function(c) {
+        const stamp = (c && (c.updatedAt || c.createdAt)) || "";
+        return stamp.slice(0, 10) === getTodayKey() || isWithin24Hours(c);
+      });
     }
 
     function getTrendLabel(net, profit, loss) {
@@ -943,7 +1077,36 @@
       return { text: "↘️ ঝুঁকিতে আছি", isLoss: false, bg: "rgba(245,158,11,0.22)" };
     }
 
+    function formatTimeLabel(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso || "";
+      return d.toLocaleString("bn-BD", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+    }
+
     function renderFinanceAndAlerts() {
+      const bought = Array.isArray(state.Bought) ? state.Bought : [];
+      const reports = Array.isArray(state.dailyReports) ? state.dailyReports : [];
+
+      let totalMl = 0;
+      bought.forEach(function(c) {
+        totalMl += parseMl(c.size);
+      });
+      const totalLiters = totalMl / 1000;
+
+      const last24Bought = bought.filter(isWithin24Hours);
+      const last24Reports = reports.filter(isWithin24Hours);
+
+      let reportMl = 0;
+      let reportSales = 0;
+      const sizeCounts = {};
+      last24Bought.forEach(function(c) {
+        reportMl += parseMl(c.size);
+        reportSales += getEntryPrice(c);
+        const key = c.size || "অন্যান্য";
+        sizeCounts[key] = (sizeCounts[key] || 0) + 1;
+      });
+      const reportLiters = reportMl / 1000;
+
       const profit = Number(state.finance.profit || 0);
       const loss = Number(state.finance.loss || 0);
       const net = profit - loss;
@@ -953,6 +1116,77 @@
       document.getElementById("profitDisplay").textContent = "৳" + profit;
       document.getElementById("lossDisplay").textContent = "৳" + loss;
       document.getElementById("netDisplay").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
+      document.getElementById("litersDisplay").textContent = totalLiters.toFixed(2) + " L";
+
+      document.getElementById("reportFolderBadge").textContent = reportLiters.toFixed(2) + " L • " + last24Reports.length + " নোট";
+      const folderEl = document.getElementById("todayReportFolder");
+      folderEl.classList.toggle("open", reportFolderOpen);
+      document.getElementById("reportChevron").textContent = reportFolderOpen ? "▲" : "▼";
+
+      document.getElementById("reportLitersDisplay").textContent = reportLiters.toFixed(2) + " L";
+      document.getElementById("reportOrdersDisplay").textContent = last24Bought.length + " জন";
+      document.getElementById("reportSalesDisplay").textContent = "৳" + reportSales;
+      document.getElementById("reportNetDisplay").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
+
+      const sizeParts = Object.keys(sizeCounts).map(function(k) { return k + ": " + sizeCounts[k] + "টা"; });
+      document.getElementById("reportBreakdownText").textContent =
+        "গত ২৪ ঘণ্টা • " + (sizeParts.length ? sizeParts.join(", ") : "কোনো বিক্রি নেই") + " • " + reportMl + " ml";
+
+      const notesEl = document.getElementById("dailyReportNotesList");
+      const listEl = document.getElementById("reportEntriesList");
+      if (!reportFolderOpen) {
+        notesEl.innerHTML = "";
+        listEl.innerHTML = "";
+      } else {
+        if (!last24Reports.length) {
+          notesEl.innerHTML = '<div class="item-sub" style="margin-bottom:10px;">গত ২৪ ঘণ্টায় কোনো ডেইলি রিপোর্ট লেখা হয়নি</div>';
+        } else {
+          notesEl.innerHTML = last24Reports.map(function(r, idx) {
+            return (
+              '<div class="report-note-card">' +
+                '<div>' +
+                  '<div class="report-note-text">' + escapeHtml(r.text || "") + '</div>' +
+                  '<div class="report-note-time">' + escapeHtml(formatTimeLabel(r.createdAt)) + '</div>' +
+                '</div>' +
+                '<button class="danger" type="button" onclick="deleteDailyReport(\'' + escapeHtml(r.id || idx) + '\')">মুছুন</button>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        if (!last24Bought.length) {
+          listEl.innerHTML = '<div class="item-sub">গত ২৪ ঘণ্টায় ক্রয় করেছে ফোল্ডারে কোনো এন্ট্রি নেই</div>';
+        } else {
+          listEl.innerHTML = last24Bought.map(function(c, i) {
+            const dialPhone = normalizePhoneForDial(c.phone);
+            const callBtn = dialPhone ? '<a class="call" href="tel:' + dialPhone + '">কল</a>' : "";
+            return (
+              '<div class="item">' +
+                "<div>" +
+                  '<div class="item-title">' + (i + 1) + ". " + escapeHtml(c.name) + " • " + escapeHtml(c.size || "") + " • ৳" + getEntryPrice(c) + "</div>" +
+                  '<div class="phone-row">' +
+                    '<span class="item-sub">' + escapeHtml(c.phone || "") + "</span>" +
+                    callBtn +
+                    (c.note ? '<span class="item-sub">• ' + escapeHtml(c.note) + "</span>" : "") +
+                  "</div>" +
+                "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+      }
+
+      const notesSummary = last24Reports.map(function(r, idx) {
+        return (idx + 1) + ". " + String(r.text || "").trim();
+      });
+
+      latestReportText = [
+        "OISHEE NATURALS — মূল রিপোর্ট (গত ২৪ ঘণ্টা)",
+        "২৪ ঘণ্টার বিক্রি: " + reportLiters.toFixed(2) + " L (" + last24Bought.length + " জন • ৳" + reportSales + ")",
+        "মোট বিক্রি (ক্রয় করেছে): " + totalLiters.toFixed(2) + " L",
+        "সাইকেল লাভ: ৳" + profit + " | খরচ: ৳" + loss + " | নেট: " + (net < 0 ? "-৳" : "৳") + Math.abs(net),
+        notesSummary.length ? ("ডেইলি রিপোর্ট নোট:\n" + notesSummary.join("\n")) : "ডেইলি রিপোর্ট নোট: নেই"
+      ].join("\n");
 
       const undoBtn = document.getElementById("undoFinanceBtn");
       if (undoBtn) undoBtn.disabled = isBusy || !state.finance.lastSnapshot;
@@ -1097,12 +1331,66 @@
       render();
     };
 
+    window.toggleReportFolder = function() {
+      reportFolderOpen = !reportFolderOpen;
+      renderFinanceAndAlerts();
+    };
+
     window.changePage = function(bucket, delta) {
       const list = state[bucket] || [];
       const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       folderPage[bucket] = Math.max(1, Math.min(totalPages, (folderPage[bucket] || 1) + delta));
       render();
     };
+
+    const reportInputEl = document.getElementById("dailyReportInput");
+    try {
+      const savedDraft = localStorage.getItem(REPORT_DRAFT_KEY);
+      if (savedDraft) reportInputEl.value = savedDraft;
+    } catch (e) {}
+    reportInputEl.addEventListener("input", function() {
+      try { localStorage.setItem(REPORT_DRAFT_KEY, this.value); } catch (e) {}
+    });
+
+    document.getElementById("dailyReportForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const text = reportInputEl.value.trim();
+      if (!text) return;
+      const newReport = {
+        id: "rpt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        text: text,
+        createdAt: new Date().toISOString()
+      };
+      await commitMutation("ডেইলি রিপোর্ট সেভ হচ্ছে", function(next) {
+        next.dailyReports = (next.dailyReports || []).filter(isWithin24Hours);
+        next.dailyReports.unshift(newReport);
+        return true;
+      }, function() {
+        reportInputEl.value = "";
+        try { localStorage.removeItem(REPORT_DRAFT_KEY); } catch (e) {}
+      });
+    });
+
+    window.deleteDailyReport = async function(id) {
+      if (!confirm("এই ডেইলি রিপোর্ট মুছে ফেলবেন?")) return;
+      await commitMutation("ডেইলি রিপোর্ট মুছে ফেলা হচ্ছে", function(next) {
+        next.dailyReports = (next.dailyReports || []).filter(function(r, i) {
+          return String(r.id || i) !== String(id);
+        });
+        return true;
+      });
+    };
+
+    document.getElementById("copyReportBtn").addEventListener("click", async function() {
+      const btn = this;
+      try {
+        await navigator.clipboard.writeText(latestReportText);
+        btn.textContent = "কপি হয়েছে ✓";
+      } catch (e) {
+        btn.textContent = "কপি হয়নি";
+      }
+      setTimeout(function() { btn.textContent = "মূল রিপোর্ট কপি"; }, 1600);
+    });
 
     document.getElementById("historyToggleBtn").addEventListener("click", function() {
       document.getElementById("historyCard").classList.toggle("open");
