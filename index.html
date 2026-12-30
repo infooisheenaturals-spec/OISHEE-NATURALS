@@ -3,32 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OISHEE NATURALS — Locked Tracker</title>
+  <title>OISHEE NATURALS — Enterprise Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
+      --bg: #060a12;
+      --bg-glow-1: rgba(16, 185, 129, 0.14);
+      --bg-glow-2: rgba(212, 175, 55, 0.10);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-elev: rgba(19, 30, 54, 0.92);
+      --surface-inset: rgba(4, 8, 16, 0.72);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #16a34a;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --warn: #d97706;
-      --border: rgba(255, 255, 255, 0.1);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --gold: #eab308;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(52, 211, 153, 0.34);
+      --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
       color: var(--text);
-      padding: 20px;
+      background:
+        radial-gradient(900px 520px at 12% -6%, var(--bg-glow-1), transparent 60%),
+        radial-gradient(760px 480px at 92% 4%, var(--bg-glow-2), transparent 58%),
+        var(--bg);
+      padding: 22px 18px 112px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .brand-watermark {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: 142px;
+      height: auto;
+      opacity: 0.11;
+      pointer-events: none;
+      z-index: 4;
+      filter: grayscale(35%) contrast(1.08);
     }
 
     .lock-screen {
-      min-height: 85vh;
+      min-height: 86vh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -36,43 +63,80 @@
     }
     .lock-card {
       width: 100%;
-      max-width: 380px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      max-width: 400px;
+      background: linear-gradient(165deg, rgba(22, 34, 60, 0.94), rgba(9, 14, 26, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
     }
-    .lock-card h2 { margin: 0 0 6px; font-size: 20px; }
-    .lock-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-    .lock-err { color: #f87171; font-size: 13px; min-height: 18px; margin-top: 8px; }
+    .lock-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lock-card h2 { margin: 0 0 6px; font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+    .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .lock-err { color: #fda4af; font-size: 13px; min-height: 18px; margin-top: 10px; }
 
     .app-shell { display: none; }
     .app-shell.unlocked { display: block; }
 
-    .wrap { max-width: 980px; margin: 0 auto; }
+    .wrap { max-width: 1020px; margin: 0 auto; position: relative; z-index: 2; }
     .top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
     }
-    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #04100a;
+      background: linear-gradient(135deg, var(--emerald-bright), var(--gold));
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .finance-card {
-      background: var(--card);
+      background: linear-gradient(160deg, rgba(18, 29, 52, 0.9), rgba(10, 16, 30, 0.92));
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
     }
     .finance-card.loss {
-      border-color: rgba(239, 68, 68, 0.7);
-      background: linear-gradient(180deg, rgba(127, 29, 29, 0.35), var(--card));
+      border-color: rgba(244, 63, 94, 0.65);
+      background: linear-gradient(165deg, rgba(127, 29, 29, 0.42), rgba(10, 16, 30, 0.95));
     }
     .finance-head {
       display: flex;
@@ -80,41 +144,64 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .finance-title { font-weight: 700; font-size: 15px; }
+    .finance-title { font-weight: 700; font-size: 15px; color: #e2e8f0; }
+    .finance-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .trend-pill {
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
     }
-    .three-cards {
+
+    .quad-cards {
       display: grid;
-      grid-template-columns: repeat(3, minmax(120px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 640px) {
-      .three-cards { grid-template-columns: 1fr; }
+      grid-template-columns: repeat(2, minmax(135px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .stat-box {
-      background: var(--card-2);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 15px 16px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .stat-box span { display: block; font-size: 12px; color: var(--muted); }
-    .stat-box strong { font-size: 20px; margin-top: 4px; display: block; }
-    .stat-box.profit strong { color: var(--accent-2); }
-    .stat-box.loss-box strong { color: #f87171; }
+    .stat-box::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: rgba(148, 163, 184, 0.4);
+    }
+    .stat-box.profit::after { background: var(--emerald-bright); }
+    .stat-box.loss-box::after { background: var(--danger); }
+    .stat-box.net-wide { grid-column: 1 / -1; }
+    @media (min-width: 720px) {
+      .quad-cards { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+      .stat-box.net-wide { grid-column: auto; }
+    }
+    .stat-box span { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-box strong { font-size: 23px; font-weight: 800; margin-top: 6px; display: block; letter-spacing: -0.02em; }
+    .stat-box.profit strong { color: var(--emerald-bright); }
+    .stat-box.loss-box strong { color: #fda4af; }
 
     .quick-add {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+      gap: 9px;
       align-items: center;
+    }
+    @media (min-width: 720px) {
+      .quick-add { grid-template-columns: repeat(4, minmax(130px, 1fr)); }
     }
     .finance-foot {
       display: flex;
@@ -122,46 +209,46 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
     }
 
     .dl-box {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(14px);
     }
     .dl-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 14px;
-      margin-bottom: 8px;
+      font-size: 13px;
+      margin-bottom: 9px;
       gap: 10px;
     }
-    .dl-status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .dl-status { display: flex; align-items: center; gap: 9px; font-weight: 600; }
     .dl-icon {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       display: grid;
       place-items: center;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--accent-2);
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
       font-size: 13px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
     }
     .dl-icon.spin { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .dl-track {
-      position: relative;
-      height: 12px;
+      height: 9px;
       border-radius: 999px;
-      background: var(--card-2);
+      background: var(--surface-inset);
       overflow: hidden;
       border: 1px solid var(--border);
     }
@@ -169,13 +256,13 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #15803d, #22c55e, #86efac);
+      background: linear-gradient(90deg, #059669, #34d399, #fde047);
       background-size: 220% 100%;
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: shimmer 1.6s linear infinite;
+      animation: shimmer 1.8s linear infinite;
     }
     .dl-fill.error {
-      background: linear-gradient(90deg, #b91c1c, #ef4444);
+      background: linear-gradient(90deg, #be123c, #fb7185);
       animation: none;
     }
     @keyframes shimmer {
@@ -187,100 +274,127 @@
       justify-content: space-between;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 7px;
+      margin-top: 8px;
       gap: 8px;
       flex-wrap: wrap;
     }
 
     .form-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(14px);
     }
     input, select, button {
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 11px 13px;
       font-size: 14px;
+      font-family: inherit;
       outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease, opacity 0.2s ease;
     }
-    input, select { background: var(--card-2); color: var(--text); }
+    input, select {
+      background: var(--surface-inset);
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
     button {
       cursor: pointer;
-      font-weight: 600;
-      background: var(--accent);
+      font-weight: 700;
+      background: linear-gradient(135deg, #059669, #10b981);
       color: #fff;
-      border: none;
-      transition: transform 0.12s ease, opacity 0.2s ease;
+      border: 1px solid rgba(52, 211, 153, 0.35);
     }
-    button:hover:not(:disabled) { opacity: 0.94; }
+    button:hover:not(:disabled) { filter: brightness(1.06); }
     button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.secondary { background: #334155; }
-    button.edit { background: var(--warn); padding: 6px 10px; font-size: 12px; }
-    button.danger { background: var(--danger); padding: 6px 10px; font-size: 12px; }
-    button.move { background: #0284c7; padding: 6px 10px; font-size: 12px; }
-    button.ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+    button.edit {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: rgba(251, 191, 36, 0.35);
       padding: 7px 11px;
       font-size: 12px;
-      width: 100%;
-      margin-top: 6px;
+    }
+    button.danger {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+      border-color: rgba(253, 164, 175, 0.35);
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+    button.move {
+      background: linear-gradient(135deg, #0369a1, #0ea5e9);
+      border-color: rgba(125, 211, 252, 0.35);
+      padding: 7px 11px;
+      font-size: 12px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
+    .folder-stack { display: grid; gap: 12px; margin-bottom: 18px; }
     .folder {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 13px 16px;
+      backdrop-filter: blur(14px);
     }
-    .folder-head {
+    .folder.open { border-color: var(--border-strong); }
+    .folder-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 3px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      text-align: left;
     }
-    .folder-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      font-size: 16px;
-    }
+    .folder-title { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; font-weight: 700; }
     .folder-tag {
-      background: rgba(14, 165, 233, 0.18);
-      color: #7dd3fc;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(52, 211, 153, 0.25);
       padding: 2px 8px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
     }
+    .folder-meta { display: inline-flex; align-items: center; gap: 8px; }
     .badge {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
+    .chevron { font-size: 12px; color: var(--muted); }
+    .folder-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .folder.open .folder-body { display: block; }
+
     .item {
-      background: var(--card-2);
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 12px 14px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
@@ -288,46 +402,63 @@
       align-items: center;
       flex-wrap: wrap;
     }
-    .item-title { font-weight: 600; font-size: 14px; }
-    .phone-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 5px;
-    }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .phone-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .item-sub { color: var(--muted); font-size: 12px; }
     a.call {
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      border-radius: 8px;
-      font-weight: 600;
-      background: #0d9488;
-      color: #fff;
-      padding: 4px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald-bright);
+      padding: 4px 10px;
       font-size: 12px;
     }
     .actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
 
-    .history-card {
-      background: var(--card);
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .pager-info { font-size: 12px; color: var(--muted); }
+    .pager-btns { display: flex; gap: 8px; }
+    .pager-btn {
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
+      color: #e2e8f0;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
       margin-top: 18px;
       display: none;
     }
     .history-card.open { display: block; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-weight: 600; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 6, 15, 0.84);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -338,17 +469,17 @@
     .modal {
       width: 100%;
       max-width: 460px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
     .modal.red-alert {
-      border-color: var(--danger);
-      background: linear-gradient(180deg, #450a0a, var(--card));
+      border-color: rgba(244, 63, 94, 0.75);
+      background: linear-gradient(165deg, rgba(127, 29, 29, 0.65), rgba(15, 23, 42, 0.96));
     }
-    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
     .modal-grid { display: grid; gap: 10px; }
     .modal-actions {
       display: flex;
@@ -362,6 +493,7 @@
 <body>
   <div class="lock-screen" id="lockScreen">
     <form class="lock-card" id="lockForm">
+      <div class="lock-eyebrow">Protected Vault</div>
       <h2>OISHEE NATURALS</h2>
       <p>ভেতরে ঢুকতে পাসওয়ার্ড দিন</p>
       <div class="modal-grid">
@@ -375,9 +507,12 @@
   <div class="app-shell" id="appShell">
     <div class="wrap">
       <div class="top">
-        <div class="brand">
-          <h1>OISHEE NATURALS</h1>
-          <p>Cloud KV Tracker • 10th-Day Monthly Cycle</p>
+        <div class="brand-row">
+          <div class="brand-mark">ON</div>
+          <div class="brand">
+            <h1>OISHEE NATURALS</h1>
+            <p>Cloud KV Ledger • 10th-Day Monthly Cycle</p>
+          </div>
         </div>
         <div class="top-actions">
           <button class="secondary" id="historyToggleBtn" type="button">মাসিক হিস্ট্রি</button>
@@ -390,10 +525,14 @@
       <section class="finance-card" id="financeCard" aria-label="লাভ লস ড্যাশবোর্ড">
         <div class="finance-head">
           <div class="finance-title" id="cycleTitle">বর্তমান সাইকেল হিসাব</div>
-          <div class="trend-pill" id="trendPill">→ ঝুঁকিতে নেই</div>
+          <div class="finance-head-right">
+            <div class="trend-pill" id="trendPill">→ ঝুঁকিতে নেই</div>
+            <button class="secondary" id="undoFinanceBtn" type="button" style="padding:7px 11px;font-size:12px;">শেষ এন্ট্রি আনডু</button>
+            <button class="edit" id="openFinanceEditBtn" type="button">হিসাব এডিট</button>
+          </div>
         </div>
 
-        <div class="three-cards">
+        <div class="quad-cards">
           <div class="stat-box profit">
             <span>লাভ (মোট জমা)</span>
             <strong id="profitDisplay">৳0</strong>
@@ -402,7 +541,7 @@
             <span>লস / খরচ (মোট জমা)</span>
             <strong id="lossDisplay">৳0</strong>
           </div>
-          <div class="stat-box" id="netBox">
+          <div class="stat-box net-wide" id="netBox">
             <span>মোট লাভ</span>
             <strong id="netDisplay">৳0</strong>
           </div>
@@ -445,9 +584,9 @@
           <option value="100 ml">100 ml</option>
           <option value="250 ml">250 ml</option>
           <option value="500 ml">500 ml</option>
-          <option value="1000 ml" selected>1000 ml (৳990)</option>
+          <option value="1000 ml" selected>1000 ml</option>
         </select>
-        <input id="priceInput" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳)" />
+        <input id="priceInput" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳ ম্যানুয়াল)" required />
         <select id="statusInput">
           <option value="Not Bought">ক্রয় করেনি</option>
           <option value="Bought">ক্রয় করেছে</option>
@@ -456,34 +595,44 @@
         <button type="submit" id="saveBtn">সেভ করো</button>
       </form>
 
-      <div class="grid">
-        <section class="folder" aria-label="ক্রয় করেছে ফোল্ডার">
-          <div class="folder-head">
+      <div class="folder-stack">
+        <section class="folder" id="boughtFolder" aria-label="ক্রয় করেছে ফোল্ডার">
+          <button class="folder-toggle" type="button" onclick="toggleFolderOpen('Bought')">
             <h2 class="folder-title">
               <span class="folder-tag">ফোল্ডার</span>
               ক্রয় করেছে
             </h2>
-            <span class="badge" id="boughtCount">0 জন</span>
+            <span class="folder-meta">
+              <span class="badge" id="boughtCount">0 জন</span>
+              <span class="chevron" id="boughtChevron">▼</span>
+            </span>
+          </button>
+          <div class="folder-body">
+            <div id="boughtList"></div>
+            <div id="boughtPager"></div>
           </div>
-          <div id="boughtList"></div>
-          <div id="boughtMore"></div>
         </section>
 
-        <section class="folder" aria-label="ক্রয় করেনি ফোল্ডার">
-          <div class="folder-head">
+        <section class="folder" id="notBoughtFolder" aria-label="ক্রয় করেনি ফোল্ডার">
+          <button class="folder-toggle" type="button" onclick="toggleFolderOpen('Not Bought')">
             <h2 class="folder-title">
               <span class="folder-tag">ফোল্ডার</span>
               ক্রয় করেনি
             </h2>
-            <span class="badge" id="notBoughtCount">0 জন</span>
+            <span class="folder-meta">
+              <span class="badge" id="notBoughtCount">0 জন</span>
+              <span class="chevron" id="notBoughtChevron">▼</span>
+            </span>
+          </button>
+          <div class="folder-body">
+            <div id="notBoughtList"></div>
+            <div id="notBoughtPager"></div>
           </div>
-          <div id="notBoughtList"></div>
-          <div id="notBoughtMore"></div>
         </section>
       </div>
 
       <section class="history-card" id="historyCard" aria-label="মাসিক হিস্ট্রি">
-        <h3 style="margin:0 0 10px;">মাসিক হিস্ট্রি (১০-তারিখ সাইকেল)</h3>
+        <h3 style="margin:0 0 12px;">মাসিক হিস্ট্রি (১০-তারিখ সাইকেল)</h3>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -501,6 +650,34 @@
     </div>
   </div>
 
+  <img
+    src="1000069295.png"
+    alt="Oishee Naturals Watermark"
+    class="brand-watermark"
+    onerror="this.style.display='none'"
+  />
+
+  <div class="modal-backdrop" id="financeEditModal" aria-hidden="true">
+    <div class="modal">
+      <h3>বর্তমান সাইকেলের হিসাব এডিট করো</h3>
+      <form id="financeEditForm" class="modal-grid">
+        <label style="font-size:12px;color:#94a3b8;">
+          লাভ (মোট জমা ৳)
+          <input id="editFinanceProfit" type="number" min="0" step="1" required style="width:100%;margin-top:4px;" />
+        </label>
+        <label style="font-size:12px;color:#94a3b8;">
+          লস / খরচ (মোট জমা ৳)
+          <input id="editFinanceLoss" type="number" min="0" step="1" required style="width:100%;margin-top:4px;" />
+        </label>
+        <div class="modal-actions">
+          <button class="danger" type="button" id="resetFinanceBtn">০ রিসেট</button>
+          <button class="secondary" type="button" id="cancelFinanceEditBtn">বাতিল</button>
+          <button type="submit">আপডেট সেভ করো</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="editModal" aria-hidden="true">
     <div class="modal">
       <h3>এন্ট্রি এডিট করো</h3>
@@ -511,9 +688,9 @@
           <option value="100 ml">100 ml</option>
           <option value="250 ml">250 ml</option>
           <option value="500 ml">500 ml</option>
-          <option value="1000 ml">1000 ml (৳990)</option>
+          <option value="1000 ml">1000 ml</option>
         </select>
-        <input id="editPrice" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳)" />
+        <input id="editPrice" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳)" required />
         <select id="editBucket">
           <option value="Bought">ক্রয় করেছে</option>
           <option value="Not Bought">ক্রয় করেনি</option>
@@ -549,14 +726,7 @@
     const BACKUP_KEY = "oishee_naturals_kv_backup_v2";
     const ALERT_SNOOZE_KEY = "oishee_alert_snooze_until";
     const ALERT_MUTE_KEY = "oishee_alert_mute_date";
-    const PREVIEW_LIMIT = 5;
-
-    const SIZE_DEFAULTS = {
-      "100 ml": 160,
-      "250 ml": 375,
-      "500 ml": 650,
-      "1000 ml": 990
-    };
+    const PAGE_SIZE = 20;
 
     let state = {
       Bought: [],
@@ -565,11 +735,13 @@
         cycleKey: getCurrentCycleKey(),
         profit: 0,
         loss: 0,
-        history: []
+        history: [],
+        lastSnapshot: null
       }
     };
 
-    const expandedFolders = { Bought: false, "Not Bought": false };
+    const folderOpen = { Bought: false, "Not Bought": false };
+    const folderPage = { Bought: 1, "Not Bought": 1 };
     let editingTarget = null;
     let isBusy = false;
     let dataLoadedOnce = false;
@@ -653,7 +825,8 @@
           cycleKey: fin.cycleKey || getCurrentCycleKey(),
           profit: Number(fin.profit || 0),
           loss: Number(fin.loss || 0),
-          history: Array.isArray(fin.history) ? fin.history.map(function(h) { return Object.assign({}, h); }) : []
+          history: Array.isArray(fin.history) ? fin.history.map(function(h) { return Object.assign({}, h); }) : [],
+          lastSnapshot: fin.lastSnapshot ? Object.assign({}, fin.lastSnapshot) : null
         }
       };
     }
@@ -661,7 +834,7 @@
     function applyCycleRolloverIfNeeded(dataObj, markModifiedRef) {
       const currentCycle = getCurrentCycleKey();
       if (!dataObj.finance) {
-        dataObj.finance = { cycleKey: currentCycle, profit: 0, loss: 0, history: [] };
+        dataObj.finance = { cycleKey: currentCycle, profit: 0, loss: 0, history: [], lastSnapshot: null };
       }
       if (dataObj.finance.cycleKey && dataObj.finance.cycleKey !== currentCycle) {
         const prevProfit = Number(dataObj.finance.profit || 0);
@@ -676,6 +849,7 @@
         dataObj.finance.cycleKey = currentCycle;
         dataObj.finance.profit = 0;
         dataObj.finance.loss = 0;
+        dataObj.finance.lastSnapshot = null;
         if (markModifiedRef) markModifiedRef.changed = true;
       }
     }
@@ -689,9 +863,22 @@
     function setBusy(busy) {
       isBusy = busy;
       document.querySelectorAll("button").forEach(function(btn) {
-        if (btn.id === "cancelEditBtn" || btn.id === "snoozeAlertBtn" || btn.id === "muteTodayBtn" || btn.id === "goEntryBtn" || btn.id === "lockBtn") return;
+        if (
+          btn.id === "cancelEditBtn" ||
+          btn.id === "cancelFinanceEditBtn" ||
+          btn.id === "snoozeAlertBtn" ||
+          btn.id === "muteTodayBtn" ||
+          btn.id === "goEntryBtn" ||
+          btn.id === "lockBtn" ||
+          btn.classList.contains("folder-toggle") ||
+          btn.classList.contains("pager-btn")
+        ) return;
         btn.disabled = busy;
       });
+      const undoBtn = document.getElementById("undoFinanceBtn");
+      if (undoBtn && !busy) {
+        undoBtn.disabled = !state.finance.lastSnapshot;
+      }
     }
 
     function setProgress(pct, label, detail, mode) {
@@ -732,8 +919,8 @@
     }
 
     function getEntryPrice(c) {
-      if (typeof c.price === "number" && !Number.isNaN(c.price)) return c.price;
-      return SIZE_DEFAULTS[c.size] || 990;
+      const n = Number(c && c.price);
+      return Number.isFinite(n) ? n : 0;
     }
 
     function isTodayEntry(c) {
@@ -747,11 +934,11 @@
     }
 
     function getTrendLabel(net, profit, loss) {
-      if (net < 0) return { text: "↓ সাবধান আমরা লসে আছি", isLoss: true, bg: "rgba(239,68,68,0.22)" };
-      if (profit === 0 && loss === 0) return { text: "→ ঝুঁকিতে নেই", isLoss: false, bg: "rgba(148,163,184,0.2)" };
+      if (net < 0) return { text: "↓ সাবধান আমরা লসে আছি", isLoss: true, bg: "rgba(244,63,94,0.22)" };
+      if (profit === 0 && loss === 0) return { text: "→ ঝুঁকিতে নেই", isLoss: false, bg: "rgba(148,163,184,0.16)" };
       const margin = profit > 0 ? (net / profit) * 100 : 0;
-      if (margin >= 50) return { text: "↑↑ উচ্চো লাভে আছি", isLoss: false, bg: "rgba(34,197,94,0.22)" };
-      if (margin >= 25) return { text: "↗️ মিডিয়াম লাভে আছি", isLoss: false, bg: "rgba(74,222,128,0.18)" };
+      if (margin >= 50) return { text: "↑↑ উচ্চো লাভে আছি", isLoss: false, bg: "rgba(16,185,129,0.22)" };
+      if (margin >= 25) return { text: "↗️ মিডিয়াম লাভে আছি", isLoss: false, bg: "rgba(52,211,153,0.18)" };
       if (net > 0) return { text: "↑ লাভে আছি", isLoss: false, bg: "rgba(20,184,166,0.2)" };
       return { text: "↘️ ঝুঁকিতে আছি", isLoss: false, bg: "rgba(245,158,11,0.22)" };
     }
@@ -766,6 +953,9 @@
       document.getElementById("profitDisplay").textContent = "৳" + profit;
       document.getElementById("lossDisplay").textContent = "৳" + loss;
       document.getElementById("netDisplay").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
+
+      const undoBtn = document.getElementById("undoFinanceBtn");
+      if (undoBtn) undoBtn.disabled = isBusy || !state.finance.lastSnapshot;
 
       const netBox = document.getElementById("netBox");
       netBox.classList.toggle("profit", net > 0);
@@ -806,30 +996,49 @@
               "<td>" + escapeHtml(formatCycleLabel(h.cycleKey)) + "</td>" +
               "<td>৳" + Number(h.profit || 0) + "</td>" +
               "<td>৳" + Number(h.loss || 0) + "</td>" +
-              '<td style="color:' + (hNet < 0 ? "#f87171" : "#4ade80") + ';">' + (hNet < 0 ? "-৳" : "৳") + Math.abs(hNet) + "</td>" +
+              '<td style="color:' + (hNet < 0 ? "#fda4af" : "#34d399") + ';">' + (hNet < 0 ? "-৳" : "৳") + Math.abs(hNet) + "</td>" +
             "</tr>"
           );
         }).join("");
       }
     }
 
-    function renderFolder(items, bucket, listId, countId, moreId) {
+    function renderFolder(items, bucket, folderId, chevronId, listId, countId, pagerId) {
       const safeItems = Array.isArray(items) ? items : [];
       document.getElementById(countId).textContent = safeItems.length + " জন";
 
-      const listEl = document.getElementById(listId);
-      const moreEl = document.getElementById(moreId);
+      const folderEl = document.getElementById(folderId);
+      const chevronEl = document.getElementById(chevronId);
+      const isOpen = !!folderOpen[bucket];
+      folderEl.classList.toggle("open", isOpen);
+      chevronEl.textContent = isOpen ? "▲" : "▼";
 
-      if (!safeItems.length) {
-        listEl.innerHTML = '<div class="item-sub">এই ফোল্ডারে কোনো এন্ট্রি নেই</div>';
-        moreEl.innerHTML = "";
+      const listEl = document.getElementById(listId);
+      const pagerEl = document.getElementById(pagerId);
+
+      if (!isOpen) {
+        listEl.innerHTML = "";
+        pagerEl.innerHTML = "";
         return;
       }
 
-      const showAll = expandedFolders[bucket];
+      if (!safeItems.length) {
+        listEl.innerHTML = '<div class="item-sub">এই ফোল্ডারে কোনো এন্ট্রি নেই</div>';
+        pagerEl.innerHTML = "";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(safeItems.length / PAGE_SIZE));
+      if (folderPage[bucket] > totalPages) folderPage[bucket] = totalPages;
+      if (folderPage[bucket] < 1) folderPage[bucket] = 1;
+
+      const page = folderPage[bucket];
+      const start = (page - 1) * PAGE_SIZE;
+      const end = Math.min(safeItems.length, start + PAGE_SIZE);
+
       const visibleEntries = safeItems
         .map(function(c, idx) { return { c: c, idx: idx }; })
-        .slice(0, showAll ? safeItems.length : PREVIEW_LIMIT);
+        .slice(start, end);
 
       const nextLabel = bucket === "Bought" ? "ক্রয় করেনি" : "ক্রয় করেছে";
 
@@ -842,7 +1051,7 @@
         return (
           '<div class="item">' +
             "<div>" +
-              '<div class="item-title">' + escapeHtml(c.name) + " • " + escapeHtml(c.size || "") + " • ৳" + getEntryPrice(c) + "</div>" +
+              '<div class="item-title">' + (idx + 1) + ". " + escapeHtml(c.name) + " • " + escapeHtml(c.size || "") + " • ৳" + getEntryPrice(c) + "</div>" +
               '<div class="phone-row">' +
                 '<span class="item-sub">' + escapeHtml(c.phone || "") + "</span>" +
                 callBtn +
@@ -858,13 +1067,19 @@
         );
       }).join("");
 
-      if (safeItems.length > PREVIEW_LIMIT) {
-        const label = showAll
-          ? "শেষ ৫টা দেখুন"
-          : "সব দেখুন (" + safeItems.length + " জন • বাকি " + (safeItems.length - PREVIEW_LIMIT) + " জন)";
-        moreEl.innerHTML = '<button class="ghost" type="button" onclick="toggleFolder(\'' + bucket + '\')">' + label + "</button>";
+      if (safeItems.length > PAGE_SIZE) {
+        const prevDisabled = page <= 1 ? "disabled" : "";
+        const nextDisabled = page >= totalPages ? "disabled" : "";
+        pagerEl.innerHTML =
+          '<div class="pager">' +
+            '<span class="pager-info">দেখানো হচ্ছে ' + (start + 1) + "–" + end + " / " + safeItems.length + " (পেজ " + page + "/" + totalPages + ")</span>" +
+            '<div class="pager-btns">' +
+              '<button class="pager-btn" type="button" ' + prevDisabled + ' onclick="changePage(\'' + bucket + '\', -1)">আগের প্রিভিউ</button>' +
+              '<button class="pager-btn" type="button" ' + nextDisabled + ' onclick="changePage(\'' + bucket + '\', 1)">নেক্সট প্রিভিউ</button>' +
+            "</div>" +
+          "</div>";
       } else {
-        moreEl.innerHTML = "";
+        pagerEl.innerHTML = "";
       }
     }
 
@@ -872,23 +1087,79 @@
       const bought = Array.isArray(state.Bought) ? state.Bought : [];
       const notBought = Array.isArray(state["Not Bought"]) ? state["Not Bought"] : [];
       dlCount.textContent = "মোট: " + (bought.length + notBought.length);
-      renderFolder(bought, "Bought", "boughtList", "boughtCount", "boughtMore");
-      renderFolder(notBought, "Not Bought", "notBoughtList", "notBoughtCount", "notBoughtMore");
+      renderFolder(bought, "Bought", "boughtFolder", "boughtChevron", "boughtList", "boughtCount", "boughtPager");
+      renderFolder(notBought, "Not Bought", "notBoughtFolder", "notBoughtChevron", "notBoughtList", "notBoughtCount", "notBoughtPager");
       renderFinanceAndAlerts();
     }
 
-    window.toggleFolder = function(bucket) {
-      expandedFolders[bucket] = !expandedFolders[bucket];
+    window.toggleFolderOpen = function(bucket) {
+      folderOpen[bucket] = !folderOpen[bucket];
       render();
     };
 
-    document.getElementById("sizeInput").addEventListener("change", function() {
-      document.getElementById("priceInput").value = SIZE_DEFAULTS[this.value] || 990;
-    });
-    document.getElementById("priceInput").value = SIZE_DEFAULTS["1000 ml"];
+    window.changePage = function(bucket, delta) {
+      const list = state[bucket] || [];
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      folderPage[bucket] = Math.max(1, Math.min(totalPages, (folderPage[bucket] || 1) + delta));
+      render();
+    };
 
     document.getElementById("historyToggleBtn").addEventListener("click", function() {
       document.getElementById("historyCard").classList.toggle("open");
+    });
+
+    function closeFinanceEditModal() {
+      const m = document.getElementById("financeEditModal");
+      m.classList.remove("open");
+      m.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("openFinanceEditBtn").addEventListener("click", function() {
+      if (isBusy) return;
+      document.getElementById("editFinanceProfit").value = Number(state.finance.profit || 0);
+      document.getElementById("editFinanceLoss").value = Number(state.finance.loss || 0);
+      const m = document.getElementById("financeEditModal");
+      m.classList.add("open");
+      m.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("cancelFinanceEditBtn").addEventListener("click", closeFinanceEditModal);
+    document.getElementById("financeEditModal").addEventListener("click", function(e) {
+      if (e.target === this) closeFinanceEditModal();
+    });
+
+    document.getElementById("financeEditForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const newProfit = Math.max(0, Number(document.getElementById("editFinanceProfit").value || 0));
+      const newLoss = Math.max(0, Number(document.getElementById("editFinanceLoss").value || 0));
+      await commitMutation("হিসাব আপডেট হচ্ছে", function(next) {
+        next.finance.lastSnapshot = { profit: Number(next.finance.profit || 0), loss: Number(next.finance.loss || 0) };
+        next.finance.profit = newProfit;
+        next.finance.loss = newLoss;
+        return true;
+      }, closeFinanceEditModal);
+    });
+
+    document.getElementById("resetFinanceBtn").addEventListener("click", async function() {
+      if (!confirm("বর্তমান সাইকেলের লাভ ও লস ০ করে দেবেন?")) return;
+      await commitMutation("হিসাব রিসেট হচ্ছে", function(next) {
+        next.finance.lastSnapshot = { profit: Number(next.finance.profit || 0), loss: Number(next.finance.loss || 0) };
+        next.finance.profit = 0;
+        next.finance.loss = 0;
+        return true;
+      }, closeFinanceEditModal);
+    });
+
+    document.getElementById("undoFinanceBtn").addEventListener("click", async function() {
+      if (isBusy || !state.finance.lastSnapshot) return;
+      await commitMutation("শেষ এন্ট্রি আনডু হচ্ছে", function(next) {
+        const snap = next.finance.lastSnapshot;
+        if (!snap) return false;
+        next.finance.profit = Number(snap.profit || 0);
+        next.finance.loss = Number(snap.loss || 0);
+        next.finance.lastSnapshot = null;
+        return true;
+      });
     });
 
     document.getElementById("snoozeAlertBtn").addEventListener("click", function() {
@@ -1008,6 +1279,7 @@
       if (!addProfit && !addCost && !addOther) return;
 
       await commitMutation("লাভ/খরচ যোগ হচ্ছে", function(next) {
+        next.finance.lastSnapshot = { profit: Number(next.finance.profit || 0), loss: Number(next.finance.loss || 0) };
         next.finance.profit = Number(next.finance.profit || 0) + addProfit;
         next.finance.loss = Number(next.finance.loss || 0) + addCost + addOther;
         return true;
@@ -1080,12 +1352,12 @@
       e.preventDefault();
       const form = e.target;
       const size = document.getElementById("sizeInput").value;
-      const rawPrice = document.getElementById("priceInput").value;
+      const priceVal = Math.max(0, Number(document.getElementById("priceInput").value || 0));
       const entry = {
         name: document.getElementById("nameInput").value.trim(),
         phone: document.getElementById("phoneInput").value.trim(),
         size: size,
-        price: rawPrice === "" ? (SIZE_DEFAULTS[size] || 990) : Math.max(0, Number(rawPrice)),
+        price: priceVal,
         note: document.getElementById("noteInput").value.trim(),
         createdAt: new Date().toISOString()
       };
@@ -1094,11 +1366,12 @@
 
       await commitMutation(statusLabel + " ফোল্ডারে সেভ হচ্ছে", function(next) {
         next[status].unshift(entry);
+        folderPage[status] = 1;
         return true;
       }, function() {
         form.reset();
         document.getElementById("sizeInput").value = "1000 ml";
-        document.getElementById("priceInput").value = SIZE_DEFAULTS["1000 ml"];
+        document.getElementById("priceInput").value = "";
       });
     });
 
