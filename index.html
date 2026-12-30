@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OISHEE NATURALS — Customer Tracker</title>
+  <title>OISHEE NATURALS — Locked Tracker</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,6 +14,7 @@
       --accent: #16a34a;
       --accent-2: #22c55e;
       --danger: #ef4444;
+      --warn: #d97706;
       --border: rgba(255, 255, 255, 0.1);
     }
 
@@ -26,6 +27,29 @@
       padding: 20px;
     }
 
+    .lock-screen {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .lock-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .lock-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .lock-err { color: #f87171; font-size: 13px; min-height: 18px; margin-top: 8px; }
+
+    .app-shell { display: none; }
+    .app-shell.unlocked { display: block; }
+
     .wrap { max-width: 980px; margin: 0 auto; }
     .top {
       display: flex;
@@ -37,6 +61,71 @@
     }
     .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
     .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .finance-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .finance-card.loss {
+      border-color: rgba(239, 68, 68, 0.7);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.35), var(--card));
+    }
+    .finance-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .finance-title { font-weight: 700; font-size: 15px; }
+    .trend-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .three-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .three-cards { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-box span { display: block; font-size: 12px; color: var(--muted); }
+    .stat-box strong { font-size: 20px; margin-top: 4px; display: block; }
+    .stat-box.profit strong { color: var(--accent-2); }
+    .stat-box.loss-box strong { color: #f87171; }
+
+    .quick-add {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+    .finance-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
     .dl-box {
       background: var(--card);
@@ -99,6 +188,8 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 7px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .form-card {
@@ -107,7 +198,7 @@
       border-radius: 14px;
       padding: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 18px;
     }
@@ -127,21 +218,20 @@
       border: none;
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:hover { opacity: 0.94; }
-    button:active { transform: scale(0.98); }
+    button:hover:not(:disabled) { opacity: 0.94; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.secondary { background: #334155; }
+    button.edit { background: var(--warn); padding: 6px 10px; font-size: 12px; }
     button.danger { background: var(--danger); padding: 6px 10px; font-size: 12px; }
     button.move { background: #0284c7; padding: 6px 10px; font-size: 12px; }
-    a.call {
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 10px;
-      font-weight: 600;
-      background: #0d9488;
-      color: #fff;
-      padding: 6px 10px;
+    button.ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 7px 11px;
       font-size: 12px;
+      width: 100%;
+      margin-top: 6px;
     }
 
     .grid {
@@ -149,24 +239,42 @@
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
     }
-    .col {
+    .folder {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
     }
-    .col h2 {
-      margin: 0 0 12px;
-      font-size: 16px;
+    .folder-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .folder-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 16px;
+    }
+    .folder-tag {
+      background: rgba(14, 165, 233, 0.18);
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
     }
     .badge {
       background: rgba(255, 255, 255, 0.08);
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
+      font-weight: 600;
     }
     .item {
       background: var(--card-2);
@@ -178,71 +286,298 @@
       justify-content: space-between;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .item-title { font-weight: 600; font-size: 14px; }
-    .item-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .phone-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .item-sub { color: var(--muted); font-size: 12px; }
+    a.call {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 8px;
+      font-weight: 600;
+      background: #0d9488;
+      color: #fff;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
     .actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+
+    .history-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 18px;
+      display: none;
+    }
+    .history-card.open { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .modal.red-alert {
+      border-color: var(--danger);
+      background: linear-gradient(180deg, #450a0a, var(--card));
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .modal-grid { display: grid; gap: 10px; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div class="brand">
-        <h1>OISHEE NATURALS</h1>
-        <p>Cloud KV Customer Tracker • 1-Year Quality Guarantee</p>
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <h2>OISHEE NATURALS</h2>
+      <p>ভেতরে ঢুকতে পাসওয়ার্ড দিন</p>
+      <div class="modal-grid">
+        <input id="passwordInput" type="password" placeholder="পাসওয়ার্ড লিখুন" required autofocus />
+        <button type="submit">আনলক করো</button>
       </div>
-      <button class="secondary" id="refreshBtn" type="button">রিলোড করো</button>
-    </div>
-
-    <div class="dl-box">
-      <div class="dl-head">
-        <div class="dl-status">
-          <div class="dl-icon" id="dlIcon">↓</div>
-          <span id="dlLabel">রেডি</span>
-        </div>
-        <strong id="dlPercent">0%</strong>
-      </div>
-      <div class="dl-track">
-        <div class="dl-fill" id="dlFill"></div>
-      </div>
-      <div class="dl-meta">
-        <span id="dlDetail">Cloudflare KV সিঙ্ক হচ্ছে...</span>
-        <span id="dlCount">মোট: 0</span>
-      </div>
-    </div>
-
-    <form class="form-card" id="customerForm">
-      <input id="nameInput" type="text" placeholder="কাস্টমারের নাম" required />
-      <input id="phoneInput" type="tel" placeholder="মোবাইল নম্বর" required />
-      <select id="sizeInput">
-        <option value="100 ml">100 ml</option>
-        <option value="250 ml">250 ml</option>
-        <option value="500 ml">500 ml</option>
-        <option value="1000 ml" selected>1000 ml (৳990)</option>
-      </select>
-      <select id="statusInput">
-        <option value="Not Bought">ক্রয় করেনি</option>
-        <option value="Bought">ক্রয় করেছে</option>
-      </select>
-      <input id="noteInput" type="text" placeholder="নোট (ঐচ্ছিক)" />
-      <button type="submit" id="saveBtn">সেভ করো</button>
+      <div class="lock-err" id="lockErr"></div>
     </form>
+  </div>
 
-    <div class="grid">
-      <div class="col">
-        <h2>ক্রয় করেছে <span class="badge" id="boughtCount">0</span></h2>
-        <div id="boughtList"></div>
+  <div class="app-shell" id="appShell">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <h1>OISHEE NATURALS</h1>
+          <p>Cloud KV Tracker • 10th-Day Monthly Cycle</p>
+        </div>
+        <div class="top-actions">
+          <button class="secondary" id="historyToggleBtn" type="button">মাসিক হিস্ট্রি</button>
+          <button class="secondary" id="backupBtn" type="button">ব্যাকআপ JSON</button>
+          <button class="secondary" id="refreshBtn" type="button">রিলোড করো</button>
+          <button class="danger" id="lockBtn" type="button">লক করো</button>
+        </div>
       </div>
-      <div class="col">
-        <h2>ক্রয় করেনি <span class="badge" id="notBoughtCount">0</span></h2>
-        <div id="notBoughtList"></div>
+
+      <section class="finance-card" id="financeCard" aria-label="লাভ লস ড্যাশবোর্ড">
+        <div class="finance-head">
+          <div class="finance-title" id="cycleTitle">বর্তমান সাইকেল হিসাব</div>
+          <div class="trend-pill" id="trendPill">→ ঝুঁকিতে নেই</div>
+        </div>
+
+        <div class="three-cards">
+          <div class="stat-box profit">
+            <span>লাভ (মোট জমা)</span>
+            <strong id="profitDisplay">৳0</strong>
+          </div>
+          <div class="stat-box loss-box">
+            <span>লস / খরচ (মোট জমা)</span>
+            <strong id="lossDisplay">৳0</strong>
+          </div>
+          <div class="stat-box" id="netBox">
+            <span>মোট লাভ</span>
+            <strong id="netDisplay">৳0</strong>
+          </div>
+        </div>
+
+        <form class="quick-add" id="financeForm">
+          <input id="addProfitInput" type="number" min="0" step="1" placeholder="লাভ যোগ (৳)" />
+          <input id="addCostInput" type="number" min="0" step="1" placeholder="খরচ যোগ (৳)" />
+          <input id="addOtherCostInput" type="number" min="0" step="1" placeholder="অন্যান্য খরচ (৳)" />
+          <button type="submit" id="financeSaveBtn">হিসাবে যোগ করো</button>
+        </form>
+
+        <div class="finance-foot">
+          <span id="reportWindowText">রিপোর্ট উইন্ডো: রাত ৯টা–১২টা</span>
+          <span>প্রতি মাসের ১০ তারিখে অটো রিসেট</span>
+        </div>
+      </section>
+
+      <div class="dl-box">
+        <div class="dl-head">
+          <div class="dl-status">
+            <div class="dl-icon" id="dlIcon">↓</div>
+            <span id="dlLabel">রেডি</span>
+          </div>
+          <strong id="dlPercent">0%</strong>
+        </div>
+        <div class="dl-track">
+          <div class="dl-fill" id="dlFill"></div>
+        </div>
+        <div class="dl-meta">
+          <span id="dlDetail">Cloudflare KV সিঙ্ক হচ্ছে...</span>
+          <span id="dlCount">মোট: 0</span>
+        </div>
+      </div>
+
+      <form class="form-card" id="customerForm">
+        <input id="nameInput" type="text" placeholder="কাস্টমারের নাম" required />
+        <input id="phoneInput" type="tel" placeholder="মোবাইল নম্বর" required />
+        <select id="sizeInput">
+          <option value="100 ml">100 ml</option>
+          <option value="250 ml">250 ml</option>
+          <option value="500 ml">500 ml</option>
+          <option value="1000 ml" selected>1000 ml (৳990)</option>
+        </select>
+        <input id="priceInput" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳)" />
+        <select id="statusInput">
+          <option value="Not Bought">ক্রয় করেনি</option>
+          <option value="Bought">ক্রয় করেছে</option>
+        </select>
+        <input id="noteInput" type="text" placeholder="নোট (ঐচ্ছিক)" />
+        <button type="submit" id="saveBtn">সেভ করো</button>
+      </form>
+
+      <div class="grid">
+        <section class="folder" aria-label="ক্রয় করেছে ফোল্ডার">
+          <div class="folder-head">
+            <h2 class="folder-title">
+              <span class="folder-tag">ফোল্ডার</span>
+              ক্রয় করেছে
+            </h2>
+            <span class="badge" id="boughtCount">0 জন</span>
+          </div>
+          <div id="boughtList"></div>
+          <div id="boughtMore"></div>
+        </section>
+
+        <section class="folder" aria-label="ক্রয় করেনি ফোল্ডার">
+          <div class="folder-head">
+            <h2 class="folder-title">
+              <span class="folder-tag">ফোল্ডার</span>
+              ক্রয় করেনি
+            </h2>
+            <span class="badge" id="notBoughtCount">0 জন</span>
+          </div>
+          <div id="notBoughtList"></div>
+          <div id="notBoughtMore"></div>
+        </section>
+      </div>
+
+      <section class="history-card" id="historyCard" aria-label="মাসিক হিস্ট্রি">
+        <h3 style="margin:0 0 10px;">মাসিক হিস্ট্রি (১০-তারিখ সাইকেল)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>সাইকেল</th>
+                <th>লাভ</th>
+                <th>লস / খরচ</th>
+                <th>মোট লাভ</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal" aria-hidden="true">
+    <div class="modal">
+      <h3>এন্ট্রি এডিট করো</h3>
+      <form id="editForm" class="modal-grid">
+        <input id="editName" type="text" placeholder="কাস্টমারের নাম" required />
+        <input id="editPhone" type="tel" placeholder="মোবাইল নম্বর" required />
+        <select id="editSize">
+          <option value="100 ml">100 ml</option>
+          <option value="250 ml">250 ml</option>
+          <option value="500 ml">500 ml</option>
+          <option value="1000 ml">1000 ml (৳990)</option>
+        </select>
+        <input id="editPrice" type="number" min="0" step="1" placeholder="বিক্রয়মূল্য (৳)" />
+        <select id="editBucket">
+          <option value="Bought">ক্রয় করেছে</option>
+          <option value="Not Bought">ক্রয় করেনি</option>
+        </select>
+        <input id="editNote" type="text" placeholder="নোট" />
+        <div class="modal-actions">
+          <button class="secondary" type="button" id="cancelEditBtn">বাতিল</button>
+          <button type="submit" id="editSubmitBtn">আপডেট সেভ করো</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="redAlertModal" aria-hidden="true">
+    <div class="modal red-alert">
+      <h3>সাবধান! আজকের এন্ট্রি করা হয়নি</h3>
+      <p style="margin:0;color:#fecaca;font-size:14px;line-height:1.5;">
+        রাত ৯টা থেকে ১১টার মধ্যে আজকের এন্ট্রি করুন। এখনো কোনো এন্ট্রি পাওয়া যায়নি।
+      </p>
+      <div class="modal-actions">
+        <button class="secondary" type="button" id="snoozeAlertBtn">১০ মিনিট পর</button>
+        <button class="secondary" type="button" id="muteTodayBtn">আজ বাদ দাও</button>
+        <button class="danger" type="button" id="goEntryBtn">এখনই এন্ট্রি করো</button>
       </div>
     </div>
   </div>
 
   <script>
+    const APP_PASSWORD = "oishee2026";
+    const AUTH_SESSION_KEY = "oishee_unlocked_v1";
+
     const API_URL = "https://shiny-band-0fd1.info-oisheenaturals.workers.dev";
-    let state = { Bought: [], "Not Bought": [] };
+    const BACKUP_KEY = "oishee_naturals_kv_backup_v2";
+    const ALERT_SNOOZE_KEY = "oishee_alert_snooze_until";
+    const ALERT_MUTE_KEY = "oishee_alert_mute_date";
+    const PREVIEW_LIMIT = 5;
+
+    const SIZE_DEFAULTS = {
+      "100 ml": 160,
+      "250 ml": 375,
+      "500 ml": 650,
+      "1000 ml": 990
+    };
+
+    let state = {
+      Bought: [],
+      "Not Bought": [],
+      finance: {
+        cycleKey: getCurrentCycleKey(),
+        profit: 0,
+        loss: 0,
+        history: []
+      }
+    };
+
+    const expandedFolders = { Bought: false, "Not Bought": false };
+    let editingTarget = null;
+    let isBusy = false;
+    let dataLoadedOnce = false;
+
+    const lockScreen = document.getElementById("lockScreen");
+    const appShell = document.getElementById("appShell");
+    const lockForm = document.getElementById("lockForm");
+    const lockErr = document.getElementById("lockErr");
 
     const dlFill = document.getElementById("dlFill");
     const dlPercent = document.getElementById("dlPercent");
@@ -250,6 +585,114 @@
     const dlDetail = document.getElementById("dlDetail");
     const dlIcon = document.getElementById("dlIcon");
     const dlCount = document.getElementById("dlCount");
+
+    function unlockApp() {
+      sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+      lockScreen.style.display = "none";
+      appShell.classList.add("unlocked");
+      lockErr.textContent = "";
+      if (!dataLoadedOnce) {
+        dataLoadedOnce = true;
+        loadData();
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      appShell.classList.remove("unlocked");
+      lockScreen.style.display = "flex";
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("passwordInput").focus();
+    }
+
+    lockForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const val = document.getElementById("passwordInput").value;
+      if (val === APP_PASSWORD) {
+        unlockApp();
+      } else {
+        lockErr.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করো।";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", lockApp);
+
+    function getTodayKey() {
+      const now = new Date();
+      return (
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0")
+      );
+    }
+
+    function getCurrentCycleKey(dateObj) {
+      const d = dateObj || new Date();
+      const year = d.getFullYear();
+      const month = d.getMonth();
+      const day = d.getDate();
+      const startYear = day >= 10 ? year : (month === 0 ? year - 1 : year);
+      const startMonth = day >= 10 ? month : (month === 0 ? 11 : month - 1);
+      return startYear + "-" + String(startMonth + 1).padStart(2, "0") + "-10";
+    }
+
+    function formatCycleLabel(cycleKey) {
+      const parts = String(cycleKey || "").split("-");
+      if (parts.length < 2) return cycleKey || "সাইকেল";
+      const months = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+      const mIdx = Math.max(0, Math.min(11, Number(parts[1]) - 1));
+      return months[mIdx] + " (" + cycleKey + ")";
+    }
+
+    function cloneState(obj) {
+      const fin = (obj && obj.finance) || {};
+      return {
+        Bought: Array.isArray(obj && obj.Bought) ? obj.Bought.map(function(x) { return Object.assign({}, x); }) : [],
+        "Not Bought": Array.isArray(obj && obj["Not Bought"]) ? obj["Not Bought"].map(function(x) { return Object.assign({}, x); }) : [],
+        finance: {
+          cycleKey: fin.cycleKey || getCurrentCycleKey(),
+          profit: Number(fin.profit || 0),
+          loss: Number(fin.loss || 0),
+          history: Array.isArray(fin.history) ? fin.history.map(function(h) { return Object.assign({}, h); }) : []
+        }
+      };
+    }
+
+    function applyCycleRolloverIfNeeded(dataObj, markModifiedRef) {
+      const currentCycle = getCurrentCycleKey();
+      if (!dataObj.finance) {
+        dataObj.finance = { cycleKey: currentCycle, profit: 0, loss: 0, history: [] };
+      }
+      if (dataObj.finance.cycleKey && dataObj.finance.cycleKey !== currentCycle) {
+        const prevProfit = Number(dataObj.finance.profit || 0);
+        const prevLoss = Number(dataObj.finance.loss || 0);
+        dataObj.finance.history.unshift({
+          cycleKey: dataObj.finance.cycleKey,
+          profit: prevProfit,
+          loss: prevLoss,
+          net: prevProfit - prevLoss,
+          archivedAt: new Date().toISOString()
+        });
+        dataObj.finance.cycleKey = currentCycle;
+        dataObj.finance.profit = 0;
+        dataObj.finance.loss = 0;
+        if (markModifiedRef) markModifiedRef.changed = true;
+      }
+    }
+
+    function saveLocalBackup(obj) {
+      try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: cloneState(obj) }));
+      } catch (e) {}
+    }
+
+    function setBusy(busy) {
+      isBusy = busy;
+      document.querySelectorAll("button").forEach(function(btn) {
+        if (btn.id === "cancelEditBtn" || btn.id === "snoozeAlertBtn" || btn.id === "muteTodayBtn" || btn.id === "goEntryBtn" || btn.id === "lockBtn") return;
+        btn.disabled = busy;
+      });
+    }
 
     function setProgress(pct, label, detail, mode) {
       const clamped = Math.max(0, Math.min(100, pct));
@@ -288,113 +731,393 @@
       return cleaned;
     }
 
+    function getEntryPrice(c) {
+      if (typeof c.price === "number" && !Number.isNaN(c.price)) return c.price;
+      return SIZE_DEFAULTS[c.size] || 990;
+    }
+
+    function isTodayEntry(c) {
+      const stamp = c.updatedAt || c.createdAt || "";
+      return stamp.slice(0, 10) === getTodayKey();
+    }
+
+    function hasAnyTodayEntry() {
+      const all = [].concat(state.Bought || [], state["Not Bought"] || []);
+      return all.some(isTodayEntry);
+    }
+
+    function getTrendLabel(net, profit, loss) {
+      if (net < 0) return { text: "↓ সাবধান আমরা লসে আছি", isLoss: true, bg: "rgba(239,68,68,0.22)" };
+      if (profit === 0 && loss === 0) return { text: "→ ঝুঁকিতে নেই", isLoss: false, bg: "rgba(148,163,184,0.2)" };
+      const margin = profit > 0 ? (net / profit) * 100 : 0;
+      if (margin >= 50) return { text: "↑↑ উচ্চো লাভে আছি", isLoss: false, bg: "rgba(34,197,94,0.22)" };
+      if (margin >= 25) return { text: "↗️ মিডিয়াম লাভে আছি", isLoss: false, bg: "rgba(74,222,128,0.18)" };
+      if (net > 0) return { text: "↑ লাভে আছি", isLoss: false, bg: "rgba(20,184,166,0.2)" };
+      return { text: "↘️ ঝুঁকিতে আছি", isLoss: false, bg: "rgba(245,158,11,0.22)" };
+    }
+
+    function renderFinanceAndAlerts() {
+      const profit = Number(state.finance.profit || 0);
+      const loss = Number(state.finance.loss || 0);
+      const net = profit - loss;
+      const trend = getTrendLabel(net, profit, loss);
+
+      document.getElementById("cycleTitle").textContent = "সাইকেল: " + formatCycleLabel(state.finance.cycleKey);
+      document.getElementById("profitDisplay").textContent = "৳" + profit;
+      document.getElementById("lossDisplay").textContent = "৳" + loss;
+      document.getElementById("netDisplay").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
+
+      const netBox = document.getElementById("netBox");
+      netBox.classList.toggle("profit", net > 0);
+      netBox.classList.toggle("loss-box", net < 0);
+
+      const pill = document.getElementById("trendPill");
+      pill.textContent = trend.text;
+      pill.style.background = trend.bg;
+
+      const card = document.getElementById("financeCard");
+      card.classList.toggle("loss", trend.isLoss);
+
+      const hour = new Date().getHours();
+      const inReportWindow = hour >= 21 && hour <= 23;
+      const inRedWindow = hour >= 21 && hour <= 22;
+      document.getElementById("reportWindowText").textContent = inReportWindow
+        ? "এখন দৈনিক রিপোর্ট সময় (রাত ৯টা–১২টা)"
+        : "রিপোর্ট উইন্ডো: রাত ৯টা–১২টা";
+
+      const todayKey = getTodayKey();
+      const mutedDate = localStorage.getItem(ALERT_MUTE_KEY);
+      const snoozeUntil = Number(localStorage.getItem(ALERT_SNOOZE_KEY) || 0);
+      const shouldShowRed = appShell.classList.contains("unlocked") && inRedWindow && !hasAnyTodayEntry() && mutedDate !== todayKey && Date.now() > snoozeUntil;
+
+      const modal = document.getElementById("redAlertModal");
+      modal.classList.toggle("open", shouldShowRed);
+      modal.setAttribute("aria-hidden", shouldShowRed ? "false" : "true");
+
+      const tbody = document.getElementById("historyBody");
+      const hist = state.finance.history || [];
+      if (!hist.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#94a3b8;">এখনো কোনো আগের সাইকেল আর্কাইভ হয়নি</td></tr>';
+      } else {
+        tbody.innerHTML = hist.map(function(h) {
+          const hNet = Number(h.net || (Number(h.profit || 0) - Number(h.loss || 0)));
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(formatCycleLabel(h.cycleKey)) + "</td>" +
+              "<td>৳" + Number(h.profit || 0) + "</td>" +
+              "<td>৳" + Number(h.loss || 0) + "</td>" +
+              '<td style="color:' + (hNet < 0 ? "#f87171" : "#4ade80") + ';">' + (hNet < 0 ? "-৳" : "৳") + Math.abs(hNet) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+    }
+
+    function renderFolder(items, bucket, listId, countId, moreId) {
+      const safeItems = Array.isArray(items) ? items : [];
+      document.getElementById(countId).textContent = safeItems.length + " জন";
+
+      const listEl = document.getElementById(listId);
+      const moreEl = document.getElementById(moreId);
+
+      if (!safeItems.length) {
+        listEl.innerHTML = '<div class="item-sub">এই ফোল্ডারে কোনো এন্ট্রি নেই</div>';
+        moreEl.innerHTML = "";
+        return;
+      }
+
+      const showAll = expandedFolders[bucket];
+      const visibleEntries = safeItems
+        .map(function(c, idx) { return { c: c, idx: idx }; })
+        .slice(0, showAll ? safeItems.length : PREVIEW_LIMIT);
+
+      const nextLabel = bucket === "Bought" ? "ক্রয় করেনি" : "ক্রয় করেছে";
+
+      listEl.innerHTML = visibleEntries.map(function(entryObj) {
+        const c = entryObj.c;
+        const idx = entryObj.idx;
+        const dialPhone = normalizePhoneForDial(c.phone);
+        const callBtn = dialPhone ? '<a class="call" href="tel:' + dialPhone + '">কল</a>' : "";
+
+        return (
+          '<div class="item">' +
+            "<div>" +
+              '<div class="item-title">' + escapeHtml(c.name) + " • " + escapeHtml(c.size || "") + " • ৳" + getEntryPrice(c) + "</div>" +
+              '<div class="phone-row">' +
+                '<span class="item-sub">' + escapeHtml(c.phone || "") + "</span>" +
+                callBtn +
+                (c.note ? '<span class="item-sub">• ' + escapeHtml(c.note) + "</span>" : "") +
+              "</div>" +
+            "</div>" +
+            '<div class="actions">' +
+              '<button class="edit" type="button" onclick="openEdit(\'' + bucket + "', " + idx + ')">এডিট</button>' +
+              '<button class="move" type="button" onclick="moveItem(\'' + bucket + "', " + idx + ')">' + nextLabel + "</button>" +
+              '<button class="danger" type="button" onclick="deleteItem(\'' + bucket + "', " + idx + ')">মুছুন</button>' +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      if (safeItems.length > PREVIEW_LIMIT) {
+        const label = showAll
+          ? "শেষ ৫টা দেখুন"
+          : "সব দেখুন (" + safeItems.length + " জন • বাকি " + (safeItems.length - PREVIEW_LIMIT) + " জন)";
+        moreEl.innerHTML = '<button class="ghost" type="button" onclick="toggleFolder(\'' + bucket + '\')">' + label + "</button>";
+      } else {
+        moreEl.innerHTML = "";
+      }
+    }
+
     function render() {
       const bought = Array.isArray(state.Bought) ? state.Bought : [];
       const notBought = Array.isArray(state["Not Bought"]) ? state["Not Bought"] : [];
-
-      document.getElementById("boughtCount").textContent = bought.length;
-      document.getElementById("notBoughtCount").textContent = notBought.length;
       dlCount.textContent = "মোট: " + (bought.length + notBought.length);
-
-      const drawList = function(items, bucket) {
-        if (!items.length) return '<div class="item-sub">কোনো এন্ট্রি নেই</div>';
-        return items.map(function(c, idx) {
-          const nextBucket = bucket === "Bought" ? "Not Bought" : "Bought";
-          const nextLabel = bucket === "Bought" ? "ক্রয় করেনি" : "ক্রয় করেছে";
-          const dialPhone = normalizePhoneForDial(c.phone);
-          const callBtn = dialPhone
-            ? '<a class="call" href="tel:' + dialPhone + '">কল</a>'
-            : "";
-
-          return (
-            '<div class="item">' +
-              "<div>" +
-                '<div class="item-title">' + escapeHtml(c.name) + " • " + escapeHtml(c.size || "") + "</div>" +
-                '<div class="item-sub">' + escapeHtml(c.phone || "") + (c.note ? " • " + escapeHtml(c.note) : "") + "</div>" +
-              "</div>" +
-              '<div class="actions">' +
-                callBtn +
-                '<button class="move" type="button" onclick="moveItem(\'' + bucket + "', " + idx + ')">' + nextLabel + "</button>" +
-                '<button class="danger" type="button" onclick="deleteItem(\'' + bucket + "', " + idx + ')">মুছুন</button>' +
-              "</div>" +
-            "</div>"
-          );
-        }).join("");
-      };
-
-      document.getElementById("boughtList").innerHTML = drawList(bought, "Bought");
-      document.getElementById("notBoughtList").innerHTML = drawList(notBought, "Not Bought");
+      renderFolder(bought, "Bought", "boughtList", "boughtCount", "boughtMore");
+      renderFolder(notBought, "Not Bought", "notBoughtList", "notBoughtCount", "notBoughtMore");
+      renderFinanceAndAlerts();
     }
 
+    window.toggleFolder = function(bucket) {
+      expandedFolders[bucket] = !expandedFolders[bucket];
+      render();
+    };
+
+    document.getElementById("sizeInput").addEventListener("change", function() {
+      document.getElementById("priceInput").value = SIZE_DEFAULTS[this.value] || 990;
+    });
+    document.getElementById("priceInput").value = SIZE_DEFAULTS["1000 ml"];
+
+    document.getElementById("historyToggleBtn").addEventListener("click", function() {
+      document.getElementById("historyCard").classList.toggle("open");
+    });
+
+    document.getElementById("snoozeAlertBtn").addEventListener("click", function() {
+      localStorage.setItem(ALERT_SNOOZE_KEY, String(Date.now() + 10 * 60 * 1000));
+      renderFinanceAndAlerts();
+    });
+    document.getElementById("muteTodayBtn").addEventListener("click", function() {
+      localStorage.setItem(ALERT_MUTE_KEY, getTodayKey());
+      renderFinanceAndAlerts();
+    });
+    document.getElementById("goEntryBtn").addEventListener("click", function() {
+      document.getElementById("redAlertModal").classList.remove("open");
+      document.getElementById("addProfitInput").focus();
+    });
+
+    window.openEdit = function(bucket, idx) {
+      if (isBusy) return;
+      const item = state[bucket] && state[bucket][idx];
+      if (!item) return;
+      editingTarget = { bucket: bucket, idx: idx };
+      document.getElementById("editName").value = item.name || "";
+      document.getElementById("editPhone").value = item.phone || "";
+      document.getElementById("editSize").value = item.size || "1000 ml";
+      document.getElementById("editPrice").value = getEntryPrice(item);
+      document.getElementById("editBucket").value = bucket;
+      document.getElementById("editNote").value = item.note || "";
+      document.getElementById("editModal").classList.add("open");
+      document.getElementById("editModal").setAttribute("aria-hidden", "false");
+    };
+
+    function closeEditModal() {
+      editingTarget = null;
+      document.getElementById("editModal").classList.remove("open");
+      document.getElementById("editModal").setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+    document.getElementById("editModal").addEventListener("click", function(e) {
+      if (e.target === this) closeEditModal();
+    });
+
     async function loadData() {
+      if (isBusy) return;
+      setBusy(true);
       setProgress(35, "ডাউনলোড হচ্ছে...", "KV থেকে ডাটা আনা হচ্ছে", "loading");
       try {
         const res = await fetch(API_URL, { cache: "no-store" });
-        setProgress(75, "প্রসেস হচ্ছে...", "JSON যাচাই করা হচ্ছে", "loading");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setProgress(75, "প্রসেস হচ্ছে...", "সাইকেল ও JSON যাচাই হচ্ছে", "loading");
         const data = await res.json();
-        state = {
-          Bought: Array.isArray(data.Bought) ? data.Bought : [],
-          "Not Bought": Array.isArray(data["Not Bought"]) ? data["Not Bought"] : []
-        };
+        state = cloneState(data);
+        const rolloverFlag = { changed: false };
+        applyCycleRolloverIfNeeded(state, rolloverFlag);
+        saveLocalBackup(state);
         render();
+        if (rolloverFlag.changed) {
+          await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+        }
         setProgress(100, "সিঙ্ক সম্পন্ন", "সব ডাটা আপডেট আছে", "ok");
       } catch (err) {
         console.error(err);
         setProgress(100, "কানেকশন এরর", err.message || "Worker লিংক চেক করো", "error");
+      } finally {
+        setBusy(false);
       }
     }
 
-    async function saveData(actionText) {
+    async function commitMutation(actionText, mutatorFn, resetForm) {
+      if (isBusy) return;
+      const previousState = cloneState(state);
+      const nextState = cloneState(state);
+      applyCycleRolloverIfNeeded(nextState);
+      const ok = mutatorFn(nextState);
+      if (!ok) return;
+
+      setBusy(true);
+      state = nextState;
       setProgress(40, "আপলোড হচ্ছে...", actionText, "loading");
+
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state)
         });
-        setProgress(82, "সংরক্ষণ হচ্ছে...", "Cloudflare KV নিশ্চিত করছে", "loading");
+        setProgress(75, "যাচাই হচ্ছে...", "Cloudflare KV নিশ্চিত করছে", "loading");
         if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const verifyRes = await fetch(API_URL, { cache: "no-store" });
+        if (verifyRes.ok) {
+          const verifiedData = await verifyRes.json();
+          state = cloneState(verifiedData);
+        }
+        saveLocalBackup(state);
+        if (resetForm) resetForm();
         render();
         setProgress(100, "সেভ সম্পন্ন", "রিলোড করলেও ডাটা থাকবে", "ok");
       } catch (err) {
         console.error(err);
-        setProgress(100, "সেভ হয়নি", err.message || "আবার চেষ্টা করো", "error");
+        state = previousState;
+        render();
+        setProgress(100, "সেভ হয়নি (রোলব্যাক)", err.message || "আগের ডাটা বহাল আছে", "error");
+      } finally {
+        setBusy(false);
       }
     }
+
+    document.getElementById("financeForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const addProfit = Math.max(0, Number(document.getElementById("addProfitInput").value || 0));
+      const addCost = Math.max(0, Number(document.getElementById("addCostInput").value || 0));
+      const addOther = Math.max(0, Number(document.getElementById("addOtherCostInput").value || 0));
+      if (!addProfit && !addCost && !addOther) return;
+
+      await commitMutation("লাভ/খরচ যোগ হচ্ছে", function(next) {
+        next.finance.profit = Number(next.finance.profit || 0) + addProfit;
+        next.finance.loss = Number(next.finance.loss || 0) + addCost + addOther;
+        return true;
+      }, function() {
+        document.getElementById("addProfitInput").value = "";
+        document.getElementById("addCostInput").value = "";
+        document.getElementById("addOtherCostInput").value = "";
+      });
+    });
+
+    document.getElementById("editForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (!editingTarget) return;
+      const target = { bucket: editingTarget.bucket, idx: editingTarget.idx };
+      const payload = {
+        name: document.getElementById("editName").value.trim(),
+        phone: document.getElementById("editPhone").value.trim(),
+        size: document.getElementById("editSize").value,
+        price: Math.max(0, Number(document.getElementById("editPrice").value || 0)),
+        note: document.getElementById("editNote").value.trim(),
+        bucket: document.getElementById("editBucket").value
+      };
+
+      await commitMutation("এন্ট্রি আপডেট হচ্ছে", function(next) {
+        const existing = next[target.bucket] && next[target.bucket][target.idx];
+        if (!existing) return false;
+        const updated = Object.assign({}, existing, {
+          name: payload.name,
+          phone: payload.phone,
+          size: payload.size,
+          price: payload.price,
+          note: payload.note,
+          updatedAt: new Date().toISOString()
+        });
+        next[target.bucket].splice(target.idx, 1);
+        if (payload.bucket === target.bucket) {
+          next[target.bucket].splice(target.idx, 0, updated);
+        } else {
+          next[payload.bucket].unshift(updated);
+        }
+        return true;
+      }, closeEditModal);
+    });
 
     window.moveItem = async function(bucket, idx) {
       const target = bucket === "Bought" ? "Not Bought" : "Bought";
       const targetLabel = target === "Bought" ? "ক্রয় করেছে" : "ক্রয় করেনি";
-      const removed = state[bucket].splice(idx, 1);
-      if (removed[0]) {
-        state[target].unshift(removed[0]);
-        await saveData(targetLabel + "-এ পাঠানো হচ্ছে");
-      }
+      await commitMutation(targetLabel + " ফোল্ডারে পাঠানো হচ্ছে", function(next) {
+        const removed = next[bucket] && next[bucket].splice(idx, 1);
+        if (!removed || !removed[0]) return false;
+        removed[0].updatedAt = new Date().toISOString();
+        next[target].unshift(removed[0]);
+        return true;
+      });
     };
 
     window.deleteItem = async function(bucket, idx) {
-      state[bucket].splice(idx, 1);
-      await saveData("এন্ট্রি মুছে ফেলা হচ্ছে");
+      const item = state[bucket] && state[bucket][idx];
+      if (!item) return;
+      if (!confirm((item.name || "এই এন্ট্রি") + " মুছে ফেলবেন?")) return;
+
+      await commitMutation("এন্ট্রি মুছে ফেলা হচ্ছে", function(next) {
+        if (!next[bucket] || !next[bucket][idx]) return false;
+        next[bucket].splice(idx, 1);
+        return true;
+      });
     };
 
     document.getElementById("customerForm").addEventListener("submit", async function(e) {
       e.preventDefault();
+      const form = e.target;
+      const size = document.getElementById("sizeInput").value;
+      const rawPrice = document.getElementById("priceInput").value;
       const entry = {
         name: document.getElementById("nameInput").value.trim(),
         phone: document.getElementById("phoneInput").value.trim(),
-        size: document.getElementById("sizeInput").value,
+        size: size,
+        price: rawPrice === "" ? (SIZE_DEFAULTS[size] || 990) : Math.max(0, Number(rawPrice)),
         note: document.getElementById("noteInput").value.trim(),
         createdAt: new Date().toISOString()
       };
       const status = document.getElementById("statusInput").value;
       const statusLabel = status === "Bought" ? "ক্রয় করেছে" : "ক্রয় করেনি";
-      state[status].unshift(entry);
-      e.target.reset();
-      await saveData(statusLabel + " লিস্টে সেভ হচ্ছে");
+
+      await commitMutation(statusLabel + " ফোল্ডারে সেভ হচ্ছে", function(next) {
+        next[status].unshift(entry);
+        return true;
+      }, function() {
+        form.reset();
+        document.getElementById("sizeInput").value = "1000 ml";
+        document.getElementById("priceInput").value = SIZE_DEFAULTS["1000 ml"];
+      });
+    });
+
+    document.getElementById("backupBtn").addEventListener("click", function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "oishee-naturals-backup-" + getTodayKey() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadData);
-    loadData();
+
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
+      unlockApp();
+    }
+    setInterval(renderFinanceAndAlerts, 60000);
   </script>
 </body>
 </html>
